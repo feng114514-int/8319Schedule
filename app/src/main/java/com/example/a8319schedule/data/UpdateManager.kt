@@ -25,7 +25,7 @@ data class AppUpdateInfo(
 
 object UpdateManager {
 
-    private const val GITEE_OWNER = "feng114514-int"
+    private const val GITEE_OWNER = "feng_ganzhou"
     private const val GITEE_REPO = "8319Schedule"
     private const val GITHUB_OWNER = "feng114514-int"
     private const val GITHUB_REPO = "8319Schedule"
