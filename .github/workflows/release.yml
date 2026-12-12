@@ -104,10 +104,16 @@ jobs:
           fi
           GITEE_URL="https://feng_ganzhou:${GITEE_TOKEN}@gitee.com/feng_ganzhou/8319Schedule.git"
           git push "$GITEE_URL" "HEAD:refs/heads/main"
-          if git ls-remote --exit-code --tags "$GITEE_URL" "refs/tags/${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            echo "Gitee tag already exists: ${GITHUB_REF_NAME}"
+          REMOTE_TAG_SHA="$(git ls-remote "$GITEE_URL" "refs/tags/${GITHUB_REF_NAME}^{}" | awk '{print $1}')"
+          if [ -z "$REMOTE_TAG_SHA" ]; then
+            REMOTE_TAG_SHA="$(git ls-remote "$GITEE_URL" "refs/tags/${GITHUB_REF_NAME}" | awk '{print $1}')"
+          fi
+          LOCAL_TAG_SHA="$(git rev-parse "refs/tags/${GITHUB_REF_NAME}^{}")"
+          if [ "$REMOTE_TAG_SHA" = "$LOCAL_TAG_SHA" ]; then
+            echo "Gitee tag already points to ${LOCAL_TAG_SHA}"
           else
-            git push "$GITEE_URL" "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+            # 同版本重发时强制更新 tag，保证 Gitee 源码与本次构建一致
+            git push --force "$GITEE_URL" "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
           fi
 
       - name: Read GitHub release notes

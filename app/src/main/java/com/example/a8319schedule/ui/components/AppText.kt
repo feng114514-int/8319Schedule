@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import com.example.a8319schedule.ui.theme.StudioAccent
 import com.example.a8319schedule.ui.theme.StudioInk
 import com.example.a8319schedule.ui.theme.StudioInkSoft
@@ -134,13 +135,7 @@ fun AppText(
         text = text,
         modifier = if (adaptive) modifier.adaptiveTextContrast() else modifier,
         color = if (adaptive) {
-            // 阈值源略低于纯白，让 50% 灰落到黑字，而不是白字
-            Color(
-                red = 0.98f,
-                green = 0.98f,
-                blue = 0.98f,
-                alpha = if (color == Color.Unspecified) 1f else color.alpha
-            )
+            Color.White.copy(alpha = if (color == Color.Unspecified) 1f else color.alpha)
         } else {
             resolveTextColor(color, tone)
         },
@@ -199,32 +194,44 @@ private fun Color.isNeutralInkColor(): Boolean {
 @Composable
 private fun Modifier.adaptiveTextContrast(): Modifier {
     val paint = remember { Paint() }
-    // Difference 反色后，中灰仍是中灰。Overlay 把 >=50% 的部分推到纯白，
-    // 再用 ColorBurn(黑) 二分，确保任何背景上的文字都落到黑或白。
-    val blackFilter = remember {
+    val dodgeFilter = remember {
         ColorFilter.colorMatrix(
             ColorMatrix(
                 floatArrayOf(
-                    0f, 0f, 0f, 0f, 0f,
-                    0f, 0f, 0f, 0f, 0f,
-                    0f, 0f, 0f, 0f, 0f,
-                    0f, 0f, 0f, 1f, 0f
+                    0.3f, 0f, 0f, 0f, 0f,
+                    0f, 0.3f, 0f, 0f, 0f,
+                    0f, 0f, 0.3f, 0f, 0f,
+                    0f, 0f, 0f, 0.8f, 0f
+                )
+            )
+        )
+    }
+    val burnFilter = remember {
+        ColorFilter.colorMatrix(
+            ColorMatrix(
+                floatArrayOf(
+                    0.15f, 0f, 0f, 0f, 0f,
+                    0f, 0.15f, 0f, 0f, 0f,
+                    0f, 0f, 0.15f, 0f, 0f,
+                    0f, 0f, 0f, 0.9f, 0f
                 )
             )
         )
     }
     return this.drawWithContent {
+        // 先做真正的逐像素 Difference 反色，再用两段柔和曲线压掉中灰区域
         paint.blendMode = BlendMode.Difference
         drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), paint)
         drawContent()
         drawContext.canvas.restore()
 
-        paint.blendMode = BlendMode.Overlay
+        paint.colorFilter = dodgeFilter
+        paint.blendMode = BlendMode.ColorDodge
         drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), paint)
         drawContent()
         drawContext.canvas.restore()
 
-        paint.colorFilter = blackFilter
+        paint.colorFilter = burnFilter
         paint.blendMode = BlendMode.ColorBurn
         drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), paint)
         drawContent()

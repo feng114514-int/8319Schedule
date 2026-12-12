@@ -138,7 +138,7 @@ private val Announcement230 = UpdateAnnouncement(
 )
 
 private val Announcement231 = UpdateAnnouncement(
-    version = AppVersion.CURRENT,
+    version = "2.3.1",
     subtitle = "感谢使用江理课程表",
     sections = listOf(
         UpdateAnnouncementSection(
