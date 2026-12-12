@@ -21,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +36,7 @@ import com.example.a8319schedule.data.CxCourseItem
 import com.example.a8319schedule.data.CxJobUnit
 import com.example.a8319schedule.data.CxKnowledge
 import top.yukonga.miuix.kmp.basic.CardDefaults
+import com.example.a8319schedule.ui.components.AppText
 
 /**
  * 任务点中间页。
@@ -146,14 +146,14 @@ fun ChaoxingUnitScreen(
                 ) {
 
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        AppText(
                             text = knowledge.title,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Text(
+                        AppText(
                             text = "选择任务点",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -167,7 +167,7 @@ fun ChaoxingUnitScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
+                    AppText(
                         text = error!!,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -183,7 +183,7 @@ fun ChaoxingUnitScreen(
                             strokeWidth = 2.dp
                         )
                         Spacer(modifier = Modifier.height(10.dp))
-                        Text(
+                        AppText(
                             text = "正在读取任务点…",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -203,7 +203,7 @@ fun ChaoxingUnitScreen(
                         )
                     }
                     item {
-                        Text(
+                        AppText(
                             text = "任务点的完成情况以学习通服务端为准；本章还剩 ${knowledge.unfinished} 个任务点。" +
                                 "若某项显示未完成，请在对应内容页内完成。",
                             style = MaterialTheme.typography.bodySmall,
@@ -267,14 +267,14 @@ private fun JobUnitRow(unit: CxJobUnit, onClick: () -> Unit) {
             Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                AppText(
                     text = unit.title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                Text(
+                AppText(
                     text = "第 ${unit.index} 个任务点",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a8319schedule.ui.components.CurrentUpdateAnnouncement
+import com.example.a8319schedule.ui.components.AppText
+import com.example.a8319schedule.ui.components.AppTextTone
 import com.example.a8319schedule.ui.components.liquidGlassFrame
 import com.example.a8319schedule.ui.theme.StudioAccent
 import com.example.a8319schedule.viewmodel.ScheduleViewModel
@@ -71,10 +73,11 @@ fun MyScreen(
             ) {
 
                 
-                Text(
+                AppText(
                     text = "我的",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
+                    tone = AppTextTone.Primary,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -99,11 +102,11 @@ fun MyScreen(
             
             // 功能菜单区标题
             item {
-                Text(
+                AppText(
                     text = "功能",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tone = AppTextTone.Secondary,
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
             }
@@ -191,11 +194,11 @@ fun MyScreen(
 
             // AI 助手区标题
             item {
-                Text(
+                AppText(
                     text = "AI 助手",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tone = AppTextTone.Secondary,
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
             }
@@ -227,11 +230,11 @@ fun MyScreen(
             // 关于信息
             item {
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(
+                AppText(
                     text = "关于",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tone = AppTextTone.Secondary,
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
             }
@@ -243,57 +246,57 @@ fun MyScreen(
                         .liquidGlassFrame()
                         .padding(16.dp)
                 ) {
-                        Text(
+                        AppText(
                             text = "关于江理课程表",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            tone = AppTextTone.Primary
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(
+                        AppText(
                             text = "欢迎使用江理课程表，支持从教务系统一键导入课表、培养方案、考试时间、考试成绩，支持分享课表、多课表切换、将课表导出为日历文件、查看成绩可视化图等。",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            tone = AppTextTone.Secondary
                         )
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text(
+                        AppText(
                             text = "鸣谢",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            tone = AppTextTone.Primary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(
+                        AppText(
                             text = "虚拟现实技术 许晨\n电气工程及其自动化 陶学帅\n材料成型与控制工程 宁佳俊\n软件工程 李翰深\n软件工程 林惠康\n" +
                                     "虚拟现实技术 张志凯\n软件工程 徐强\n化学工程与工艺 曾庆灵\n化学工程与工艺 李强\n计算机科学与技术 黄川云\n机械电子工程 郭超\n网络空间安全 朱祥云\nZero_One工作室\n(排名不分先后)",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            tone = AppTextTone.Secondary
                         )
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text(
+                        AppText(
                             text = "特别鸣谢",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            tone = AppTextTone.Primary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(
+                        AppText(
                             text = "拾光课程表\n本项目初期曾向拾光课程表借鉴教务系统课表导入经验",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            tone = AppTextTone.Secondary
                         )
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text(
+                        AppText(
                             text = "交流群",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            tone = AppTextTone.Primary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(
+                        AppText(
                             text = "1137435565",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            tone = AppTextTone.Secondary
                         )
                     }
             }
@@ -336,27 +339,27 @@ fun HyperOSProfileCard(
             
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
+        AppText(
             text = appName,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
+            tone = AppTextTone.Primary
         )
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        Text(
+        AppText(
             text = version,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            tone = AppTextTone.Secondary
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
+        AppText(
             text = slogan,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+            tone = AppTextTone.Secondary
         )
     }
 }
@@ -388,19 +391,19 @@ fun MyMenuItem(
             Spacer(modifier = Modifier.width(16.dp))
             
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                AppText(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    tone = AppTextTone.Primary
                 )
                 
                 Spacer(modifier = Modifier.height(2.dp))
                 
-                Text(
+                AppText(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    tone = AppTextTone.Secondary
                 )
             }
             

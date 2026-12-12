@@ -33,6 +33,7 @@ import com.example.a8319schedule.viewmodel.ScheduleViewModel
 import top.yukonga.miuix.kmp.basic.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
+import com.example.a8319schedule.ui.components.AppText
 
 @Composable
 fun ScheduleListScreen(
@@ -172,7 +173,7 @@ fun ScheduleItem(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
+                        AppText(
                             text = schedule.name,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -187,7 +188,7 @@ fun ScheduleItem(
                                 shape = RoundedCornerShape(4.dp),
                                 color = primaryColor.copy(alpha = 0.2f)
                             ) {
-                                Text(
+                                AppText(
                                     text = "当前",
                                     fontSize = 10.sp,
                                     color = primaryColor,
@@ -199,7 +200,7 @@ fun ScheduleItem(
                     
                     if (schedule.description.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(
+                        AppText(
                             text = schedule.description,
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -209,7 +210,7 @@ fun ScheduleItem(
                     }
                     
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(
+                    AppText(
                         text = "创建于 ${formatDate(schedule.createdAt)}",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
@@ -231,7 +232,7 @@ fun ScheduleItem(
                     ) {
                         if (!isActive) {
                             DropdownMenuItem(
-                                text = { Text("激活此课表") },
+                                text = { AppText("激活此课表") },
                                 onClick = {
                                     onActivate()
                                     expanded = false
@@ -243,7 +244,7 @@ fun ScheduleItem(
                         }
                         
                         DropdownMenuItem(
-                            text = { Text("课表设置") },
+                            text = { AppText("课表设置") },
                             onClick = {
                                 onSettings()
                                 expanded = false
@@ -254,7 +255,7 @@ fun ScheduleItem(
                         )
                         
                         DropdownMenuItem(
-                            text = { Text("编辑") },
+                            text = { AppText("编辑") },
                             onClick = {
                                 onEdit()
                                 expanded = false
@@ -266,7 +267,7 @@ fun ScheduleItem(
                         
                         if (schedules.size > 1 || !isActive) {
                             DropdownMenuItem(
-                                text = { Text("删除", color = MaterialTheme.colorScheme.error) },
+                                text = { AppText("删除", color = MaterialTheme.colorScheme.error) },
                                 onClick = {
                                     onDelete()
                                     expanded = false
@@ -313,7 +314,7 @@ fun CreateScheduleDialog(
                     .fillMaxWidth()
                     .padding(20.dp)
             ) {
-                Text(
+                AppText(
                     text = "创建新课表",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -325,7 +326,7 @@ fun CreateScheduleDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("课表名称") },
+                    label = { AppText("课表名称") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -336,7 +337,7 @@ fun CreateScheduleDialog(
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("课表描述（可选）") },
+                    label = { AppText("课表描述（可选）") },
                     maxLines = 3,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -349,7 +350,7 @@ fun CreateScheduleDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("取消")
+                        AppText("取消")
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
@@ -357,7 +358,7 @@ fun CreateScheduleDialog(
                         enabled = name.isNotBlank(),
                         cornerRadius = 24.dp
                     ) {
-                        Text("创建")
+                        AppText("创建")
                     }
                 }
             }
@@ -392,7 +393,7 @@ fun EditScheduleDialog(
                     .fillMaxWidth()
                     .padding(20.dp)
             ) {
-                Text(
+                AppText(
                     text = "编辑课表",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -404,7 +405,7 @@ fun EditScheduleDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("课表名称") },
+                    label = { AppText("课表名称") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -415,7 +416,7 @@ fun EditScheduleDialog(
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("课表描述（可选）") },
+                    label = { AppText("课表描述（可选）") },
                     maxLines = 3,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -428,7 +429,7 @@ fun EditScheduleDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("取消")
+                        AppText("取消")
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
@@ -443,7 +444,7 @@ fun EditScheduleDialog(
                         enabled = name.isNotBlank(),
                         cornerRadius = 24.dp
                     ) {
-                        Text("保存")
+                        AppText("保存")
                     }
                 }
             }
@@ -468,10 +469,10 @@ fun DeleteConfirmDialog(
             )
         },
         title = {
-            Text("确认删除", fontWeight = FontWeight.SemiBold)
+            AppText("确认删除", fontWeight = FontWeight.SemiBold)
         },
         text = {
-            Text("确定要删除课表 \"$scheduleName\" 吗？此操作不可撤销。")
+            AppText("确定要删除课表 \"$scheduleName\" 吗？此操作不可撤销。")
         },
         confirmButton = {
             Button(
@@ -483,12 +484,12 @@ fun DeleteConfirmDialog(
                     disabledContentColor = Color.White.copy(alpha = 0.5f)
                 )
             ) {
-                Text("删除")
+                AppText("删除")
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("取消")
+                AppText("取消")
             }
         }
     )

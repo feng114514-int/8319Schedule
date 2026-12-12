@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import com.example.a8319schedule.ui.components.GlassFormCard
@@ -46,6 +45,7 @@ import com.example.a8319schedule.viewmodel.ScheduleViewModel
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
+import com.example.a8319schedule.ui.components.AppText
 
 @Composable
 fun ExportScreen(
@@ -127,13 +127,13 @@ fun ExportScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text(
+            AppText(
                 text = "导出课表",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = StudioInk
             )
-            Text(
+            AppText(
                 text = "生成 .ics 日历文件，导入系统日历或常用日历应用",
                 fontSize = 11.sp,
                 color = StudioMuted,
@@ -164,19 +164,19 @@ fun ExportScreen(
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        AppText(
                             text = activeSchedule?.name ?: "当前课表",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = StudioInk
                         )
-                        Text(
+                        AppText(
                             text = "${allCourses.size} 门课程",
                             fontSize = 11.sp,
                             color = StudioMuted
                         )
                     }
-                    Text(
+                    AppText(
                         text = "ICS",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
@@ -195,13 +195,13 @@ fun ExportScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        AppText(
                             text = "日历格式（.ics）",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Medium,
                             color = StudioInk
                         )
-                        Text(
+                        AppText(
                             text = "可导入系统日历、Google Calendar、Outlook 等",
                             fontSize = 11.sp,
                             color = StudioMuted,
@@ -237,7 +237,7 @@ fun ExportScreen(
                     accentColor = StudioAccent
                 )
                 Spacer(Modifier.height(6.dp))
-                Text(
+                AppText(
                     text = "导出的日历会在课前按此时间提醒",
                     fontSize = 10.sp,
                     color = StudioMuted
@@ -288,7 +288,7 @@ fun ExportScreen(
                         )
                     }
                     Spacer(Modifier.height(6.dp))
-                    Text(
+                    AppText(
                         text = "仅导出该范围内的课程",
                         fontSize = 10.sp,
                         color = StudioMuted
@@ -320,7 +320,7 @@ fun ExportScreen(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(Modifier.width(8.dp))
-                Text(
+                AppText(
                     text = "导出课表",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -332,7 +332,7 @@ fun ExportScreen(
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
+                AppText(
                     text = "共 ${allCourses.size} 门课程 · " +
                         if (exportAllWeeks) "所有周次" else "第 $startWeek - $endWeek 周",
                     fontSize = 11.sp,
@@ -355,7 +355,7 @@ private fun GlassInput(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
+        label = { AppText(label) },
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
         shape = RoundedCornerShape(14.dp),

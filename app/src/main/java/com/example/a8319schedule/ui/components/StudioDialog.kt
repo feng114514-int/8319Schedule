@@ -31,6 +31,7 @@ import com.example.a8319schedule.ui.theme.StudioCard
 import com.example.a8319schedule.ui.theme.StudioLineStrong
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.example.a8319schedule.ui.theme.AppMotion
 
 /**
  * 统一弹窗容器：暖纸卡片 + 细描边 + 弹性缩放进出。
@@ -50,15 +51,12 @@ fun StudioDialog(
 
     val scale by animateFloatAsState(
         targetValue = if (visible) 1f else 0.92f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
+        animationSpec = AppMotion.dialogSpring,
         label = "studioDialogScale"
     )
     val alpha by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
-        animationSpec = tween(180),
+        animationSpec = AppMotion.quick(),
         label = "studioDialogAlpha"
     )
     val scope = rememberCoroutineScope()

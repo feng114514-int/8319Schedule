@@ -36,7 +36,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
@@ -49,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.a8319schedule.ui.components.AppText
 
 /** 学习通 App 的原生 UA，task-list 等移动端接口必须带它 */
 private const val CX_APP_UA = "Mozilla/5.0 (Linux; Android 17; 25019PNF3C Build/CP2A.260605.016; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/150.0.7871.181 Mobile Safari/537.36 (schild:5c42cc034162d8c05f534a8316ad1ed2) (device:25019PNF3C) Language/zh_CN com.chaoxing.mobile/ChaoXingStudy_3_7.0.7_android_phone_10998_343 (@Kalimdor)_1b590e5cbfbf46d78e4cc99f97ca7239"
@@ -225,7 +225,7 @@ fun ChaoxingWebScreen(
             ) {
                 if (!isFullscreen) {
 
-                    Text(
+                    AppText(
                         text = pageTitle,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
@@ -271,7 +271,7 @@ fun ChaoxingWebScreen(
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = "退出全屏", color = Color.White, fontSize = 11.sp)
+                        AppText(text = "退出全屏", color = Color.White, fontSize = 11.sp)
                     }
                 }
             }
@@ -308,7 +308,7 @@ fun ChaoxingWebScreen(
                         strokeWidth = 2.dp
                     )
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text(
+                    AppText(
                         text = "正在打开课程…",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

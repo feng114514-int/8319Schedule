@@ -35,6 +35,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
+import com.example.a8319schedule.ui.components.AppText
 
 // 默认教务系统地址（江西理工大学，学期理论课表页，未登录时强智会自动跳转登录页）
 private const val DEFAULT_URL = "https://jw.jxust.edu.cn/jsxsd/xskb/xskb_list.do"
@@ -408,7 +409,7 @@ fun WebViewImportScreen(
                 ) {
 
                     
-                    Text(
+                    AppText(
                         text = pageTitle,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -469,7 +470,7 @@ fun WebViewImportScreen(
                         decorationBox = { innerTextField ->
                             Box {
                                 if (url.isEmpty()) {
-                                    Text(
+                                    AppText(
                                         "输入教务系统地址",
                                         fontSize = 14.sp,
                                         color = hyperOnSurfaceVariant
@@ -493,13 +494,13 @@ fun WebViewImportScreen(
                         
                         webViewRef?.loadUrl(targetUrl)
                     }) {
-                        Text("访问", color = hyperPrimary, fontWeight = FontWeight.Medium)
+                        AppText("访问", color = hyperPrimary, fontWeight = FontWeight.Medium)
                     }
                 }
             }
             
             // 提示文字
-            Text(
+            AppText(
                 if (importMode == ImportMode.SCHEDULE) "登录后点击右上角 ✓ 自动导入课表"
                 else "登录后点击右上角 ✓ 导入${importMode.displayName}",
                 fontSize = 12.sp,

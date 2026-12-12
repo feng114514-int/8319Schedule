@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +52,8 @@ import com.example.a8319schedule.viewmodel.CourseViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import com.example.a8319schedule.ui.components.AppPageHeader
+import com.example.a8319schedule.ui.components.AppText
 
 @Composable
 fun AddEditCourseScreen(
@@ -261,53 +262,15 @@ fun AddEditCourseScreen(
         AppBackgroundLayer()
 
         Column(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(start = 20.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = if (courseId == null) "添加课程" else "编辑课程",
-                            fontSize = 25.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = StudioInk,
-                            letterSpacing = (-0.3).sp
-                        )
-                        Text(
-                            text = if (courseId == null) {
-                                "填写信息，让课表更完整"
-                            } else {
-                                "调整这门课程的信息与配色"
-                            },
-                            fontSize = 11.5.sp,
-                            color = StudioMuted,
-                            modifier = Modifier.padding(top = 3.dp)
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.12f))
-                            .border(1.dp, Color.White.copy(alpha = 0.38f), CircleShape)
-                            .clickable { onNavigateBack() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "关闭",
-                            tint = StudioInk,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-            }
+            AppPageHeader(
+                title = if (courseId == null) "添加课程" else "编辑课程",
+                subtitle = if (courseId == null) {
+                    "填写信息，让课表更完整"
+                } else {
+                    "调整这门课程的信息与配色"
+                },
+                onClose = onNavigateBack
+            )
 
             Column(
                 modifier = Modifier
@@ -366,14 +329,14 @@ fun AddEditCourseScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
+                        AppText(
                             text = "上课星期",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             color = StudioInk
                         )
                         Spacer(Modifier.weight(1f))
-                        Text(
+                        AppText(
                             text = weekDayNames.getOrNull(dayOfWeek - 1).orEmpty(),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -410,7 +373,7 @@ fun AddEditCourseScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
+                            AppText(
                                 text = "上课周次",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
@@ -420,7 +383,7 @@ fun AddEditCourseScreen(
                             CourseEditorValuePill("第 $startWeek 周")
                         }
                         Spacer(Modifier.height(6.dp))
-                        Text(
+                        AppText(
                             text = "当前课程位于第 $startWeek 周",
                             fontSize = 10.sp,
                             color = StudioMuted
@@ -464,7 +427,7 @@ fun AddEditCourseScreen(
                                     )
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text(
+                            AppText(
                                 text = courseEditorColorHex(selectedColor),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Medium,
@@ -494,14 +457,14 @@ fun AddEditCourseScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
+                        AppText(
                             text = "自定义调色",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             color = StudioInk
                         )
                         Spacer(Modifier.weight(1f))
-                        Text(
+                        AppText(
                             text = "拖动取色",
                             fontSize = 10.sp,
                             color = StudioMuted
@@ -589,7 +552,7 @@ fun AddEditCourseScreen(
                             .clickable { onNavigateBack() },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
+                        AppText(
                             text = "取消",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
@@ -619,7 +582,7 @@ fun AddEditCourseScreen(
                             modifier = Modifier.size(17.dp)
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text(
+                        AppText(
                             text = if (courseId == null) "添加课程" else "保存修改",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -642,13 +605,13 @@ fun AddEditCourseScreen(
             overlayColor = StudioAccent.copy(alpha = 0.05f),
             borderColor = StudioInk.copy(alpha = 0.12f)
         ) { closeWith ->
-            Text(
+            AppText(
                 text = "课程时间冲突",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = StudioInk
             )
-            Text(
+            AppText(
                 text = "与已有课程存在时间重叠",
                 fontSize = 11.sp,
                 color = StudioMuted,
@@ -657,7 +620,7 @@ fun AddEditCourseScreen(
 
             Spacer(Modifier.height(14.dp))
 
-            Text(
+            AppText(
                 text = "以下时间与新课程有重叠，是否仍要保存？",
                 fontSize = 12.sp,
                 color = StudioInkSoft
@@ -677,7 +640,7 @@ fun AddEditCourseScreen(
                     )
                     .padding(12.dp)
             ) {
-                Text(
+                AppText(
                     text = conflictMessage,
                     fontSize = 12.sp,
                     lineHeight = 18.sp,
@@ -725,14 +688,14 @@ fun AddEditCourseScreen(
             overlayColor = MaterialTheme.colorScheme.error.copy(alpha = 0.05f),
             borderColor = StudioInk.copy(alpha = 0.12f)
         ) { closeWith ->
-            Text(
+            AppText(
                 text = "删除课程",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = StudioInk
             )
             Spacer(Modifier.height(8.dp))
-            Text(
+            AppText(
                 text = "确定要删除「${name.text.ifBlank { "该课程" }}」吗？此操作不可撤销。",
                 fontSize = 13.sp,
                 lineHeight = 20.sp,
@@ -767,4 +730,3 @@ fun AddEditCourseScreen(
         }
     }
 }
-

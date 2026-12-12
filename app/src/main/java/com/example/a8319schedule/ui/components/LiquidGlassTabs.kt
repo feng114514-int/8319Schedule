@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -43,7 +42,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.a8319schedule.ui.theme.AppMotion
 import kotlin.math.abs
+import com.example.a8319schedule.ui.components.AppText
 
 data class LiquidTabItem(
     val label: String,
@@ -128,7 +129,7 @@ fun LiquidGlassTabs(
             animationSpec = if (dragging) {
                 snap()
             } else {
-                spring(dampingRatio = 0.78f, stiffness = 380f)
+                AppMotion.selectDpSpring
             },
             label = "liquidTabOffset"
         )
@@ -161,7 +162,7 @@ fun LiquidGlassTabs(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
+                    AppText(
                         text = item.label,
                         fontSize = 13.sp,
                         fontWeight = if (isSelected) {
@@ -177,7 +178,7 @@ fun LiquidGlassTabs(
                     )
                     if (!item.badge.isNullOrBlank()) {
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(
+                        AppText(
                             text = item.badge,
                             fontSize = 10.sp,
                             color = if (isSelected) {

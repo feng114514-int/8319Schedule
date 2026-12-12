@@ -2,15 +2,14 @@ package com.example.a8319schedule.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,8 +40,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -74,6 +73,10 @@ import com.example.a8319schedule.viewmodel.ExamViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.example.a8319schedule.ui.components.AppText
+import com.example.a8319schedule.ui.components.LocalAdaptiveTextEnabled
+import com.example.a8319schedule.ui.components.rememberAdaptiveTextTransition
+import com.example.a8319schedule.ui.theme.AppMotion
 
 @Composable
 fun ExamListScreen(
@@ -113,13 +116,13 @@ fun ExamListScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                AppText(
                     text = "考试安排",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = StudioInk
                 )
-                Text(
+                AppText(
                     text = "共 ${exams.size} 场考试",
                     fontSize = 11.sp,
                     color = StudioMuted
@@ -244,7 +247,7 @@ private fun AddExamPill(onClick: () -> Unit) {
             modifier = Modifier.size(17.dp)
         )
         Spacer(Modifier.width(4.dp))
-        Text(
+        AppText(
             text = "添加",
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
@@ -271,14 +274,14 @@ private fun ExamSummaryCard(upcoming: Int, past: Int, nearest: String) {
 @Composable
 private fun SummaryStat(value: String, label: String, color: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
+        AppText(
             text = value,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             color = color
         )
         Spacer(Modifier.height(2.dp))
-        Text(
+        AppText(
             text = label,
             fontSize = 10.sp,
             color = StudioMuted
@@ -301,14 +304,14 @@ private fun ExamSectionHeader(title: String, count: Int, color: Color) {
                 .background(color)
         )
         Spacer(Modifier.width(8.dp))
-        Text(
+        AppText(
             text = title,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = StudioInk
         )
         Spacer(Modifier.width(6.dp))
-        Text(
+        AppText(
             text = "$count 场",
             fontSize = 10.sp,
             color = StudioMuted
@@ -340,14 +343,14 @@ private fun EmptyExamCard(onAdd: () -> Unit) {
             )
         }
         Spacer(Modifier.height(14.dp))
-        Text(
+        AppText(
             text = "暂无考试安排",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = StudioInk
         )
         Spacer(Modifier.height(6.dp))
-        Text(
+        AppText(
             text = "导入课表会自动获取，或直接手动添加",
             fontSize = 11.sp,
             color = StudioMuted
@@ -370,7 +373,7 @@ private fun EmptyExamCard(onAdd: () -> Unit) {
                 modifier = Modifier.size(18.dp)
             )
             Spacer(Modifier.width(6.dp))
-            Text(
+            AppText(
                 text = "添加考试",
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -394,6 +397,8 @@ private fun ExamCard(
     LaunchedEffect(expanded) {
         if (expanded) selectedAction = null
     }
+    val actionTransitioning =
+        rememberAdaptiveTextTransition(expanded to selectedAction, 380)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -410,7 +415,7 @@ private fun ExamCard(
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
+                    AppText(
                         text = exam.courseName,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -456,7 +461,7 @@ private fun ExamCard(
                 }
                 if (staff.isNotBlank()) {
                     Spacer(Modifier.height(6.dp))
-                    Text(
+                    AppText(
                         text = staff,
                         fontSize = 11.sp,
                         color = StudioMuted,
@@ -467,14 +472,17 @@ private fun ExamCard(
             }
         }
 
+        CompositionLocalProvider(
+            LocalAdaptiveTextEnabled provides !actionTransitioning
+        ) {
         AnimatedVisibility(
             visible = expanded,
             enter = expandVertically(
-                animationSpec = tween(240, easing = FastOutSlowInEasing)
-            ) + fadeIn(tween(180)),
+                animationSpec = AppMotion.enter()
+            ),
             exit = shrinkVertically(
-                animationSpec = tween(200, easing = FastOutSlowInEasing)
-            ) + fadeOut(tween(160))
+                animationSpec = AppMotion.exit()
+            )
         ) {
             Column {
                 HorizontalDivider(
@@ -497,49 +505,28 @@ private fun ExamCard(
                         val initial = initialState
                         when {
                             target == null -> {
-                                fadeIn(tween(160)) togetherWith
-                                    (fadeOut(tween(160)) + shrinkVertically(
-                                        animationSpec = tween(
-                                            220,
-                                            easing = FastOutSlowInEasing
-                                        )
-                                    ))
+                                EnterTransition.None togetherWith shrinkVertically(
+                                    animationSpec = AppMotion.enter()
+                                )
                             }
                             initial == null -> {
-                                (fadeIn(tween(200)) + expandVertically(
-                                    animationSpec = tween(
-                                        260,
-                                        easing = FastOutSlowInEasing
-                                    )
-                                )) togetherWith fadeOut(tween(120))
+                                expandVertically(
+                                    animationSpec = AppMotion.medium()
+                                ) togetherWith ExitTransition.None
                             }
                             target > initial -> {
-                                (slideInHorizontally(
-                                    animationSpec = tween(
-                                        260,
-                                        easing = FastOutSlowInEasing
-                                    )
-                                ) { it } + fadeIn(tween(180))) togetherWith
-                                    (slideOutHorizontally(
-                                        animationSpec = tween(
-                                            220,
-                                            easing = FastOutSlowInEasing
-                                        )
-                                    ) { -it } + fadeOut(tween(160)))
+                                slideInHorizontally(
+                                    animationSpec = AppMotion.enter()
+                                ) { it } togetherWith slideOutHorizontally(
+                                    animationSpec = AppMotion.exit()
+                                ) { -it }
                             }
                             else -> {
-                                (slideInHorizontally(
-                                    animationSpec = tween(
-                                        260,
-                                        easing = FastOutSlowInEasing
-                                    )
-                                ) { -it } + fadeIn(tween(180))) togetherWith
-                                    (slideOutHorizontally(
-                                        animationSpec = tween(
-                                            220,
-                                            easing = FastOutSlowInEasing
-                                        )
-                                    ) { it } + fadeOut(tween(160)))
+                                slideInHorizontally(
+                                    animationSpec = AppMotion.enter()
+                                ) { -it } togetherWith slideOutHorizontally(
+                                    animationSpec = AppMotion.exit()
+                                ) { it }
                             }
                         }
                     },
@@ -560,6 +547,7 @@ private fun ExamCard(
                     }
                 }
             }
+        }
         }
     }
 }
@@ -610,12 +598,12 @@ private fun ExamActionTab(
         } else {
             Color.Transparent
         },
-        animationSpec = tween(200),
+        animationSpec = AppMotion.medium(),
         label = "examActionTabBg"
     )
     val foreground by animateColorAsState(
         targetValue = if (selected) tone else StudioInkSoft,
-        animationSpec = tween(200),
+        animationSpec = AppMotion.medium(),
         label = "examActionTabFg"
     )
     Box(
@@ -626,7 +614,7 @@ private fun ExamActionTab(
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        AppText(
             text = label,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
@@ -709,7 +697,7 @@ private fun ExamInlineEditor(
         modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
     ) {
         errorMsg?.let { msg ->
-            Text(
+            AppText(
                 text = msg,
                 color = MaterialTheme.colorScheme.error,
                 fontSize = 11.sp,
@@ -725,7 +713,7 @@ private fun ExamInlineEditor(
         Spacer(Modifier.height(10.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+            AppText(
                 text = "考试日期",
                 modifier = Modifier.width(72.dp),
                 style = MaterialTheme.typography.bodyMedium,
@@ -740,7 +728,7 @@ private fun ExamInlineEditor(
                     .clickable { showDatePicker = true }
                     .padding(horizontal = 12.dp, vertical = 12.dp)
             ) {
-                Text(
+                AppText(
                     text = dateFmt.format(date),
                     style = MaterialTheme.typography.bodyMedium,
                     color = StudioInk
@@ -754,7 +742,7 @@ private fun ExamInlineEditor(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                AppText(
                     text = "开始时间",
                     style = MaterialTheme.typography.bodyMedium,
                     color = StudioInkSoft,
@@ -767,7 +755,7 @@ private fun ExamInlineEditor(
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                AppText(
                     text = "结束时间",
                     style = MaterialTheme.typography.bodyMedium,
                     color = StudioInkSoft,
@@ -780,7 +768,7 @@ private fun ExamInlineEditor(
                 )
             }
         }
-        Text(
+        AppText(
             text = "格式：HH:mm，如 08:30",
             fontSize = 10.sp,
             color = StudioMuted,
@@ -852,14 +840,14 @@ private fun ExamInlineDelete(
     Column(
         modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
     ) {
-        Text(
+        AppText(
             text = "删除考试",
             fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold,
             color = StudioInk
         )
         Spacer(Modifier.height(6.dp))
-        Text(
+        AppText(
             text = "确定要删除「${exam.courseName}」的考试安排吗？此操作不可撤销。",
             fontSize = 12.sp,
             color = StudioMuted
@@ -921,7 +909,7 @@ private fun ExamInlineButton(
             )
             Spacer(Modifier.width(6.dp))
         }
-        Text(
+        AppText(
             text = text,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
@@ -943,13 +931,13 @@ private fun ExamDateBadge(exam: Exam, isPast: Boolean) {
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
+        AppText(
             text = month,
             fontSize = 10.sp,
             fontWeight = FontWeight.Medium,
             color = color
         )
-        Text(
+        AppText(
             text = day,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
@@ -972,7 +960,7 @@ private fun ExamStatusPill(exam: Exam, isPast: Boolean) {
             .background(color.copy(alpha = 0.12f))
             .padding(horizontal = 9.dp, vertical = 3.dp)
     ) {
-        Text(
+        AppText(
             text = text,
             fontSize = 10.sp,
             fontWeight = FontWeight.Medium,
@@ -999,7 +987,7 @@ private fun ExamInfoLine(
             modifier = Modifier.size(14.dp)
         )
         Spacer(Modifier.width(5.dp))
-        Text(
+        AppText(
             text = text,
             fontSize = 12.sp,
             color = color,
@@ -1160,7 +1148,7 @@ private fun ExamEditDialog(
         Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
             // 错误提示
             errorMsg?.let { msg ->
-                Text(
+                AppText(
                     text = msg,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
@@ -1182,7 +1170,7 @@ private fun ExamEditDialog(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(
+                AppText(
                     text = "考试日期",
                     modifier = Modifier.width(72.dp),
                     style = MaterialTheme.typography.bodyMedium,
@@ -1197,7 +1185,7 @@ private fun ExamEditDialog(
                         .clickable { showDatePicker = true }
                         .padding(horizontal = 12.dp, vertical = 12.dp)
                 ) {
-                    Text(
+                    AppText(
                         text = dateFmt.format(date),
                         style = MaterialTheme.typography.bodyMedium,
                         color = StudioInk
@@ -1213,7 +1201,7 @@ private fun ExamEditDialog(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    AppText(
                         text = "开始时间",
                         style = MaterialTheme.typography.bodyMedium,
                         color = StudioInkSoft,
@@ -1226,7 +1214,7 @@ private fun ExamEditDialog(
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    AppText(
                         text = "结束时间",
                         style = MaterialTheme.typography.bodyMedium,
                         color = StudioInkSoft,
@@ -1240,7 +1228,7 @@ private fun ExamEditDialog(
                 }
             }
             Spacer(modifier = Modifier.height(4.dp))
-            Text(
+            AppText(
                 text = "格式：HH:mm，如 08:30",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
@@ -1325,7 +1313,7 @@ private fun DialogField(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Text(
+        AppText(
             text = label,
             modifier = Modifier.width(72.dp),
             style = MaterialTheme.typography.bodyMedium,

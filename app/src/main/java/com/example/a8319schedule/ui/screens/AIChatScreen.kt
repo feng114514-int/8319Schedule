@@ -9,33 +9,38 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a8319schedule.data.ChatMessage
+import com.example.a8319schedule.ui.components.AppBackgroundLayer
+import com.example.a8319schedule.ui.components.AppText
+import com.example.a8319schedule.ui.components.AppTextTone
+import com.example.a8319schedule.ui.components.StudioDialog
 import com.example.a8319schedule.ui.components.liquidGlassFrame
 import com.example.a8319schedule.ui.theme.StudioAccent
 import com.example.a8319schedule.ui.theme.StudioInk
+import com.example.a8319schedule.ui.theme.StudioInkSoft
 import com.example.a8319schedule.ui.theme.StudioMuted
+import com.example.a8319schedule.ui.theme.StudioPaper
 import com.example.a8319schedule.viewmodel.AIChatViewModel
 
 @Composable
@@ -51,17 +56,14 @@ fun AIChatScreen(
     val hasContext by viewModel.hasContext.collectAsState()
 
     var inputText by remember { mutableStateOf("") }
-    val listState = rememberLazyListState()
     var showContextDialog by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
 
     val isNearBottom by remember {
         derivedStateOf {
             val layoutInfo = listState.layoutInfo
             if (layoutInfo.totalItemsCount == 0) true
-            else {
-                val lastVisibleItem = layoutInfo.visibleItemsInfo.lastOrNull()
-                lastVisibleItem?.index == layoutInfo.totalItemsCount - 1
-            }
+            else layoutInfo.visibleItemsInfo.lastOrNull()?.index == layoutInfo.totalItemsCount - 1
         }
     }
 
@@ -84,119 +86,121 @@ fun AIChatScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .imePadding()
-    ) {
-        ChatHeader(
-            hasContext = hasContext,
-            onClear = { viewModel.clearConversation() },
-            onContext = { showContextDialog = true },
-            onSettings = onNavigateToSettings
-        )
+    Box(modifier = Modifier.fillMaxSize()) {
+        AppBackgroundLayer()
 
-        if (!isConfigured) {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .imePadding()
+        ) {
+            ChatHeader(
+                hasContext = hasContext,
+                onContext = { showContextDialog = true },
+                onSettings = onNavigateToSettings,
+                onClose = onNavigateBack
+            )
+
+            if (!isConfigured) {
+                Box(
                     modifier = Modifier
+                        .weight(1f)
                         .fillMaxWidth()
-                        .liquidGlassFrame(24.dp)
                         .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
+                    Column(
                         modifier = Modifier
-                            .size(52.dp)
-                            .clip(CircleShape)
-                            .background(StudioAccent.copy(alpha = 0.12f)),
-                        contentAlignment = Alignment.Center
+                            .fillMaxWidth()
+                            .liquidGlassFrame(26.dp)
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            tint = StudioAccent,
-                            modifier = Modifier.size(26.dp)
+                        Box(
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(CircleShape)
+                                .background(StudioAccent.copy(alpha = 0.12f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AutoAwesome,
+                                contentDescription = null,
+                                tint = StudioAccent,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
+                        Spacer(Modifier.height(14.dp))
+                        AppText(
+                            text = "请先配置 AI 助手",
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            tone = AppTextTone.Primary
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        AppText(
+                            text = "填入 API 密钥后，就可以用自然语言查询和调整课表",
+                            fontSize = 11.sp,
+                            tone = AppTextTone.Muted,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(Modifier.height(18.dp))
+                        AccentButton(
+                            text = "前往设置",
+                            icon = Icons.Default.Settings,
+                            onClick = onNavigateToSettings
                         )
                     }
-                    Spacer(Modifier.height(14.dp))
-                    Text(
-                        text = "请先配置 AI 助手",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = StudioInk
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "填入 API 密钥后即可使用课表对话",
-                        fontSize = 11.sp,
-                        color = StudioMuted,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(Modifier.height(18.dp))
-                    AccentButton(
-                        text = "前往设置",
-                        icon = Icons.Default.Settings,
-                        onClick = onNavigateToSettings
-                    )
                 }
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                state = listState,
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                if (conversationHistory.isEmpty()) {
-                    item {
-                        ChatEmptyState(onSend = ::send)
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    state = listState,
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (conversationHistory.isEmpty()) {
+                        item { ChatWelcomeCard(onSend = ::send) }
+                    }
+
+                    items(
+                        conversationHistory.filter {
+                            it.role != "tool" &&
+                                (it.role != "assistant" || it.content.isNotBlank())
+                        },
+                        key = { it.id }
+                    ) { message ->
+                        ChatBubble(message = message)
+                    }
+
+                    if (isLoading) {
+                        item {
+                            val isStreaming = conversationHistory.isNotEmpty() &&
+                                conversationHistory.last().role == "assistant" &&
+                                conversationHistory.last().content.isNotEmpty()
+                            LoadingBubble(isStreaming = isStreaming)
+                        }
                     }
                 }
 
-                items(
-                    conversationHistory.filter {
-                        it.role != "tool" && (it.role != "assistant" || it.content.isNotBlank())
-                    },
-                    key = { it.id }
-                ) { message ->
-                    ChatBubble(message = message)
+                error?.let { errorMsg ->
+                    ErrorBanner(
+                        message = errorMsg,
+                        onClose = { viewModel.clearError() }
+                    )
                 }
 
-                if (isLoading) {
-                    item {
-                        val isStreaming = conversationHistory.isNotEmpty() &&
-                            conversationHistory.last().role == "assistant" &&
-                            conversationHistory.last().content.isNotEmpty()
-                        LoadingBubble(isStreaming = isStreaming)
-                    }
-                }
-            }
-
-            error?.let { errorMsg ->
-                ErrorBanner(
-                    message = errorMsg,
-                    onClose = { viewModel.clearError() }
+                ChatInputBar(
+                    value = inputText,
+                    onValueChange = { inputText = it },
+                    enabled = !isLoading && isConfigured,
+                    canSend = inputText.isNotBlank() && !isLoading && isConfigured,
+                    onSend = { send(inputText) },
+                    modifier = Modifier.navigationBarsPadding()
                 )
             }
-
-            ChatInputBar(
-                value = inputText,
-                onValueChange = { inputText = it },
-                enabled = !isLoading && isConfigured,
-                canSend = inputText.isNotBlank() && !isLoading && isConfigured,
-                onSend = { send(inputText) }
-            )
         }
     }
 
@@ -215,46 +219,49 @@ fun AIChatScreen(
 @Composable
 private fun ChatHeader(
     hasContext: Boolean,
-    onClear: () -> Unit,
     onContext: () -> Unit,
-    onSettings: () -> Unit
+    onSettings: () -> Unit,
+    onClose: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .statusBarsPadding()
+            .padding(start = 20.dp, end = 16.dp, top = 14.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
+            AppText(
                 text = "课表助手",
-                style = MaterialTheme.typography.titleLarge,
+                fontSize = 25.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = StudioInk
+                letterSpacing = (-0.3).sp,
+                tone = AppTextTone.Primary
             )
-            Text(
-                text = "用中文管理课程表",
-                fontSize = 10.sp,
-                color = StudioMuted
+            AppText(
+                text = "用中文查询、添加和调整课程",
+                fontSize = 11.5.sp,
+                tone = AppTextTone.Muted,
+                modifier = Modifier.padding(top = 3.dp)
             )
         }
         ChatHeaderButton(
-            icon = Icons.Default.DeleteSweep,
-            description = "清空对话",
-            onClick = onClear
-        )
-        Spacer(Modifier.width(6.dp))
-        ChatHeaderButton(
             icon = if (hasContext) Icons.Default.History else Icons.Default.HistoryToggleOff,
-            description = "对话上下文",
+            description = "对话记忆",
             tint = if (hasContext) StudioAccent else StudioInk,
             onClick = onContext
         )
         Spacer(Modifier.width(6.dp))
         ChatHeaderButton(
             icon = Icons.Default.Settings,
-            description = "设置",
+            description = "AI 设置",
             onClick = onSettings
+        )
+        Spacer(Modifier.width(6.dp))
+        ChatHeaderButton(
+            icon = Icons.Default.Close,
+            description = "关闭",
+            onClick = onClose
         )
     }
 }
@@ -270,8 +277,8 @@ private fun ChatHeaderButton(
         modifier = Modifier
             .size(38.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.16f))
-            .border(1.dp, Color.White.copy(alpha = 0.38f), CircleShape)
+            .background(Color.White.copy(alpha = 0.12f))
+            .border(1.dp, Color.White.copy(alpha = 0.34f), CircleShape)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
@@ -279,81 +286,97 @@ private fun ChatHeaderButton(
             imageVector = icon,
             contentDescription = description,
             tint = tint,
-            modifier = Modifier.size(19.dp)
+            modifier = Modifier.size(18.dp)
         )
     }
 }
 
 @Composable
-private fun ChatEmptyState(onSend: (String) -> Unit) {
+private fun ChatWelcomeCard(onSend: (String) -> Unit) {
     val suggestions = remember {
         listOf(
+            "今天还有什么课？",
             "把高数改到周二三四节",
-            "删除周三的体育课",
-            "添加一门周五下午的选修课"
+            "这周的英语课换到周五"
         )
     }
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 16.dp)
-            .liquidGlassFrame(24.dp)
-            .padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(top = 12.dp)
+            .liquidGlassFrame(26.dp)
+            .padding(20.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(52.dp)
-                .clip(CircleShape)
-                .background(StudioAccent.copy(alpha = 0.12f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.AutoAwesome,
-                contentDescription = null,
-                tint = StudioAccent,
-                modifier = Modifier.size(26.dp)
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = "你好，我是课表助手",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = StudioInk
-        )
-        Text(
-            text = "可以直接用中文让我改课、删课、加课",
-            fontSize = 11.sp,
-            color = StudioMuted,
-            modifier = Modifier.padding(top = 2.dp)
-        )
-        Spacer(Modifier.height(16.dp))
-        suggestions.forEach { suggestion ->
-            Row(
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(50))
-                    .background(Color.White.copy(alpha = 0.12f))
-                    .border(1.dp, Color.White.copy(alpha = 0.30f), RoundedCornerShape(50))
-                    .clickable { onSend(suggestion) }
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(StudioAccent.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.AutoAwesome,
                     contentDescription = null,
                     tint = StudioAccent,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column {
+                AppText(
+                    text = "你好，我是课表助手",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    tone = AppTextTone.Primary
+                )
+                AppText(
+                    text = "可以直接用中文让我查课、改课、加课",
+                    fontSize = 10.5.sp,
+                    tone = AppTextTone.Muted,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+        AppText(
+            text = "试试这样问",
+            fontSize = 9.5.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 0.4.sp,
+            tone = AppTextTone.Muted
+        )
+        Spacer(Modifier.height(8.dp))
+        suggestions.forEach { suggestion ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.White.copy(alpha = 0.10f))
+                    .border(
+                        1.dp,
+                        Color.White.copy(alpha = 0.28f),
+                        RoundedCornerShape(50)
+                    )
+                    .clickable { onSend(suggestion) }
+                    .padding(horizontal = 13.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.ArrowForward,
+                    contentDescription = null,
+                    tint = StudioAccent,
                     modifier = Modifier.size(14.dp)
                 )
                 Spacer(Modifier.width(8.dp))
-                Text(
+                AppText(
                     text = suggestion,
                     fontSize = 12.sp,
-                    color = StudioInk
+                    tone = AppTextTone.Primary
                 )
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(7.dp))
         }
     }
 }
@@ -364,34 +387,43 @@ private fun ChatInputBar(
     onValueChange: (String) -> Unit,
     enabled: Boolean,
     canSend: Boolean,
-    onSend: () -> Unit
+    onSend: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 10.dp)
             .liquidGlassFrame(28.dp)
             .padding(6.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.Bottom
     ) {
-        OutlinedTextField(
+        BasicTextField(
             value = value,
             onValueChange = onValueChange,
-            placeholder = { Text("输入你的问题…", color = StudioMuted) },
-            modifier = Modifier.weight(1f),
-            maxLines = 3,
             enabled = enabled,
-            shape = RoundedCornerShape(22.dp),
-            textStyle = MaterialTheme.typography.bodyMedium,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = StudioInk,
-                unfocusedTextColor = StudioInk,
-                focusedBorderColor = Color.Transparent,
-                unfocusedBorderColor = Color.Transparent,
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                cursorColor = StudioAccent
-            )
+            maxLines = 4,
+            textStyle = TextStyle(
+                color = StudioInk,
+                fontSize = 14.sp,
+                lineHeight = 20.sp
+            ),
+            cursorBrush = SolidColor(StudioAccent),
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 10.dp, vertical = 9.dp),
+            decorationBox = { innerTextField ->
+                Box {
+                    if (value.isEmpty()) {
+                        AppText(
+                            text = "输入你的问题…",
+                            fontSize = 14.sp,
+                            tone = AppTextTone.Muted
+                        )
+                    }
+                    innerTextField()
+                }
+            }
         )
         Spacer(Modifier.width(6.dp))
         Box(
@@ -399,7 +431,7 @@ private fun ChatInputBar(
                 .size(44.dp)
                 .clip(CircleShape)
                 .background(
-                    if (canSend) StudioAccent else StudioAccent.copy(alpha = 0.35f)
+                    if (canSend) StudioAccent else StudioAccent.copy(alpha = 0.30f)
                 )
                 .clickable(enabled = canSend) { onSend() },
             contentAlignment = Alignment.Center
@@ -407,9 +439,97 @@ private fun ChatInputBar(
             Icon(
                 imageVector = Icons.Default.Send,
                 contentDescription = "发送",
-                tint = MaterialTheme.colorScheme.onPrimary,
+                tint = Color.White,
                 modifier = Modifier.size(20.dp)
             )
+        }
+    }
+}
+
+@Composable
+fun ChatBubble(message: ChatMessage) {
+    val isUser = message.role == "user"
+
+    if (isUser) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.Top
+        ) {
+            SelectionContainer {
+                Box(
+                    modifier = Modifier
+                        .widthIn(max = 300.dp)
+                        .clip(RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp))
+                        .background(StudioAccent)
+                        .padding(horizontal = 13.dp, vertical = 10.dp)
+                ) {
+                    AppText(
+                        text = message.content,
+                        color = Color.White,
+                        fontSize = 13.5.sp,
+                        lineHeight = 19.sp
+                    )
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(CircleShape)
+                    .background(StudioAccent.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = null,
+                    modifier = Modifier.size(17.dp),
+                    tint = StudioAccent
+                )
+            }
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Start,
+            verticalAlignment = Alignment.Top
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(CircleShape)
+                    .background(StudioAccent.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.AutoAwesome,
+                    contentDescription = null,
+                    modifier = Modifier.size(17.dp),
+                    tint = StudioAccent
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            SelectionContainer {
+                Box(
+                    modifier = Modifier
+                        .widthIn(max = 300.dp)
+                        .clip(RoundedCornerShape(20.dp, 20.dp, 20.dp, 6.dp))
+                        .background(Color.White.copy(alpha = 0.12f))
+                        .border(
+                            1.dp,
+                            Color.White.copy(alpha = 0.26f),
+                            RoundedCornerShape(20.dp, 20.dp, 20.dp, 6.dp)
+                        )
+                        .padding(horizontal = 13.dp, vertical = 10.dp)
+                ) {
+                    AppText(
+                        text = message.content,
+                        color = StudioInk,
+                        fontSize = 13.5.sp,
+                        lineHeight = 19.sp
+                    )
+                }
+            }
         }
     }
 }
@@ -419,21 +539,21 @@ private fun LoadingBubble(isStreaming: Boolean) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 40.dp, top = 2.dp),
+            .padding(start = 38.dp, top = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (!isStreaming) {
             CircularProgressIndicator(
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(15.dp),
                 strokeWidth = 2.dp,
                 color = StudioAccent
             )
             Spacer(Modifier.width(8.dp))
         }
-        Text(
+        AppText(
             text = if (isStreaming) "AI 正在输出…" else "AI 正在思考…",
-            fontSize = 11.sp,
-            color = StudioMuted
+            fontSize = 10.5.sp,
+            tone = AppTextTone.Muted
         )
     }
 }
@@ -445,26 +565,28 @@ private fun ErrorBanner(message: String, onClose: () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.error.copy(alpha = 0.10f))
+            .background(MaterialTheme.colorScheme.error.copy(alpha = 0.08f))
             .border(
                 1.dp,
-                MaterialTheme.colorScheme.error.copy(alpha = 0.35f),
+                MaterialTheme.colorScheme.error.copy(alpha = 0.25f),
                 RoundedCornerShape(16.dp)
             )
-            .padding(12.dp),
+            .padding(11.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             imageVector = Icons.Default.Error,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.error,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(17.dp)
         )
         Spacer(Modifier.width(8.dp))
-        Text(
+        AppText(
             text = message,
-            fontSize = 12.sp,
+            fontSize = 11.5.sp,
             color = MaterialTheme.colorScheme.error,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
         Box(
@@ -478,7 +600,7 @@ private fun ErrorBanner(message: String, onClose: () -> Unit) {
                 imageVector = Icons.Default.Close,
                 contentDescription = "关闭",
                 tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(15.dp)
             )
         }
     }
@@ -503,96 +625,16 @@ private fun AccentButton(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimary,
+            tint = Color.White,
             modifier = Modifier.size(18.dp)
         )
         Spacer(Modifier.width(8.dp))
-        Text(
+        AppText(
             text = text,
             fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onPrimary
+            color = Color.White
         )
-    }
-}
-
-@Composable
-fun ChatBubble(message: ChatMessage) {
-    val isUser = message.role == "user"
-
-    if (isUser) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.Top
-        ) {
-            SelectionContainer {
-                Box(
-                    modifier = Modifier
-                        .widthIn(max = 300.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(StudioAccent)
-                        .padding(12.dp)
-                ) {
-                    Text(
-                        text = message.content,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            }
-            Spacer(Modifier.width(8.dp))
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.secondary
-                )
-            }
-        }
-    } else {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Start,
-            verticalAlignment = Alignment.Top
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(StudioAccent.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.SmartToy,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = StudioAccent
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            SelectionContainer {
-                Box(
-                    modifier = Modifier
-                        .widthIn(max = 300.dp)
-                        .liquidGlassFrame(18.dp)
-                        .padding(12.dp)
-                ) {
-                    Text(
-                        text = message.content,
-                        color = StudioInk,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            }
-        }
     }
 }
 
@@ -602,46 +644,50 @@ private fun ContextDialog(
     onClear: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(20.dp),
-        title = {
-            Text("对话上下文", fontWeight = FontWeight.SemiBold)
-        },
-        text = {
-            Column {
-                if (hasContext) {
-                    Text(
-                        "当前已保存对话上下文，AI 会记住之前的对话内容。",
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        "关闭 App 后重新打开，对话会自动恢复。",
-                        fontSize = 13.sp,
-                        color = StudioAccent
-                    )
-                } else {
-                    Text(
-                        "当前没有保存的对话上下文。开始对话后，上下文会自动保存。",
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("知道了")
-            }
-        },
-        dismissButton = {
+    StudioDialog(
+        onDismiss = onDismiss,
+        shape = RoundedCornerShape(26.dp),
+        backgroundColor = StudioPaper.copy(alpha = 0.97f),
+        overlayColor = StudioAccent.copy(alpha = 0.04f),
+        borderColor = StudioInk.copy(alpha = 0.12f)
+    ) { closeWith ->
+        AppText(
+            text = "对话记忆",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            tone = AppTextTone.Primary
+        )
+        Spacer(Modifier.height(8.dp))
+        AppText(
+            text = if (hasContext) {
+                "已保存最近的对话上下文，重新打开 App 后会继续恢复。清空后 AI 将忘记之前的交流。"
+            } else {
+                "当前还没有保存的对话上下文。开始对话后会自动记忆最近几轮交流。"
+            },
+            fontSize = 12.5.sp,
+            lineHeight = 19.sp,
+            tone = AppTextTone.Secondary
+        )
+        Spacer(Modifier.height(20.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            CourseEditorDialogPill(
+                text = "关闭",
+                filled = !hasContext,
+                modifier = Modifier.weight(1f),
+                onClick = { closeWith { onDismiss() } }
+            )
             if (hasContext) {
-                TextButton(onClick = onClear) {
-                    Text("清空上下文", color = MaterialTheme.colorScheme.error)
-                }
+                CourseEditorDialogPill(
+                    text = "清空记忆",
+                    filled = true,
+                    danger = true,
+                    modifier = Modifier.weight(1f),
+                    onClick = { closeWith { onClear() } }
+                )
             }
         }
-    )
+    }
 }

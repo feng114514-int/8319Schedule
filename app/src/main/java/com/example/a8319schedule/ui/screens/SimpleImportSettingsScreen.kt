@@ -36,6 +36,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.widget.Toast as AndroidToast
+import com.example.a8319schedule.ui.components.AppText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -117,7 +118,7 @@ fun SimpleImportSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 
-                    Text(
+                    AppText(
                         text = "课表设置",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -144,7 +145,7 @@ fun SimpleImportSettingsScreen(
                     Column(
                         modifier = Modifier.padding(20.dp)
                     ) {
-                        Text(
+                        AppText(
                             text = "导入设置",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -153,7 +154,7 @@ fun SimpleImportSettingsScreen(
                         Spacer(modifier = Modifier.height(20.dp))
                         
                         // 导入方式选择
-                        Text(
+                        AppText(
                             text = "导入方式",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
@@ -190,7 +191,7 @@ fun SimpleImportSettingsScreen(
                                         )
                                     }
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
+                                    AppText(
                                         "覆盖现有",
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Medium,
@@ -224,7 +225,7 @@ fun SimpleImportSettingsScreen(
                                         )
                                     }
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
+                                    AppText(
                                         "创建新课表",
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Medium,
@@ -239,7 +240,7 @@ fun SimpleImportSettingsScreen(
                         // 根据选择显示不同的输入框
                         if (selectedScheduleOption == "existing") {
                             if (schedules.isNotEmpty()) {
-                                Text(
+                                AppText(
                                     text = "选择要覆盖的课表",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Medium,
@@ -271,7 +272,7 @@ fun SimpleImportSettingsScreen(
                                                 modifier = Modifier.size(20.dp)
                                             )
                                             Spacer(modifier = Modifier.width(12.dp))
-                                            Text(
+                                            AppText(
                                                 text = schedule.name,
                                                 fontSize = 15.sp,
                                                 fontWeight = FontWeight.Medium,
@@ -279,7 +280,7 @@ fun SimpleImportSettingsScreen(
                                                 modifier = Modifier.weight(1f)
                                             )
                                             if (schedule.isActive) {
-                                                Text(
+                                                AppText(
                                                     text = "当前",
                                                     fontSize = 12.sp,
                                                     color = hyperPrimary,
@@ -299,7 +300,7 @@ fun SimpleImportSettingsScreen(
                                     }
                                 }
                             } else {
-                                Text(
+                                AppText(
                                     text = "暂无课表，请先创建新课表",
                                     color = Color(0xFFE53935)
                                 )
@@ -308,7 +309,7 @@ fun SimpleImportSettingsScreen(
                             OutlinedTextField(
                                 value = finalScheduleName,
                                 onValueChange = { finalScheduleName = it },
-                                label = { Text("课表名称") },
+                                label = { AppText("课表名称") },
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = hyperPrimary,
@@ -324,7 +325,7 @@ fun SimpleImportSettingsScreen(
                             OutlinedTextField(
                                 value = scheduleDescription,
                                 onValueChange = { scheduleDescription = it },
-                                label = { Text("课表描述（可选）") },
+                                label = { AppText("课表描述（可选）") },
                                 maxLines = 3,
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = OutlinedTextFieldDefaults.colors(
@@ -339,7 +340,7 @@ fun SimpleImportSettingsScreen(
                         Spacer(modifier = Modifier.height(20.dp))
                         
                         // 开学日期设置
-                        Text(
+                        AppText(
                             text = "开学日期",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
@@ -366,13 +367,13 @@ fun SimpleImportSettingsScreen(
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
-                                Text(
+                                AppText(
                                     text = startDateString,
                                     fontSize = 15.sp,
                                     modifier = Modifier.weight(1f),
                                     color = hyperOnSurface
                                 )
-                                Text(
+                                AppText(
                                     text = "选择",
                                     fontSize = 14.sp,
                                     color = hyperPrimary,
@@ -382,7 +383,7 @@ fun SimpleImportSettingsScreen(
                         }
                         if (detectedStart != null) {
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text(
+                            AppText(
                                 text = "已根据教学周历自动识别开学日期，点击上方日期可修改",
                                 fontSize = 12.sp,
                                 color = hyperPrimary
@@ -404,20 +405,20 @@ fun SimpleImportSettingsScreen(
                         Row(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
+                            AppText(
                                 text = "将导入",
                                 fontSize = 16.sp,
                                 color = hyperOnSurfaceVariant
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(
+                            AppText(
                                 text = "${parseResult.courses.size}",
                                 fontSize = 24.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = hyperPrimary
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(
+                            AppText(
                                 text = "门课程",
                                 fontSize = 16.sp,
                                 color = hyperOnSurfaceVariant
@@ -425,7 +426,7 @@ fun SimpleImportSettingsScreen(
                         }
                         Spacer(modifier = Modifier.height(16.dp))
                         
-                        Text(
+                        AppText(
                             text = "课程预览：",
                             fontSize = 14.sp,
                             color = hyperOnSurfaceVariant
@@ -433,7 +434,7 @@ fun SimpleImportSettingsScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         
                         parseResult.courses.take(3).forEach { course ->
-                            Text(
+                            AppText(
                                 "• ${course.name}",
                                 fontSize = 14.sp,
                                 color = hyperOnSurface,
@@ -442,7 +443,7 @@ fun SimpleImportSettingsScreen(
                         }
                         
                         if (parseResult.courses.size > 3) {
-                            Text(
+                            AppText(
                                 "...还有 ${parseResult.courses.size - 3} 门课程",
                                 fontSize = 13.sp,
                                 color = hyperOnSurfaceVariant,
@@ -467,7 +468,7 @@ fun SimpleImportSettingsScreen(
                             contentColor = hyperOnSurfaceVariant
                         )
                     ) {
-                        Text("取消", fontWeight = FontWeight.Medium)
+                        AppText("取消", fontWeight = FontWeight.Medium)
                     }
                     
                     Button(
@@ -585,7 +586,7 @@ fun SimpleImportSettingsScreen(
                                 color = Color.White
                             )
                         } else {
-                            Text("确认导入", fontWeight = FontWeight.SemiBold)
+                            AppText("确认导入", fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -619,7 +620,7 @@ fun SimpleImportSettingsScreen(
                         showDatePicker = false
                     }
                 ) {
-                    Text("确定", color = hyperPrimary)
+                    AppText("确定", color = hyperPrimary)
                 }
             },
             colors = DatePickerDefaults.colors(

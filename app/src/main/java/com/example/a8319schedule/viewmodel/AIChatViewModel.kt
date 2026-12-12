@@ -146,86 +146,18 @@ class AIChatViewModel(application: Application) : AndroidViewModel(application) 
                     5 -> "周五"; 6 -> "周六"; 7 -> "周日"; else -> "未知"
                 }
                 
-                val systemPrompt = buildString {
-                    append(aiSettings.value.systemPrompt)
-                    append("\n\n当前时间：")
-                    append(currentTime)
-                    append("\n今天是：")
-                    append(dayOfWeekStr)
-                    append("（对应dayOfWeek=")
-                    append(dayOfWeekInt)
-                    append("）")
-                    append("\n本学期当前是第")
-                    append(currentWeekNum)
-                    append("周")
-                    append("\n\n【重要日期说明】")
-                    append("\n- 课表中dayOfWeek字段：1=周一, 2=周二, 3=周三, 4=周四, 5=周五, 6=周六, 7=周日")
-                    append("\n- 用户说\"这周\"时，指的是第")
-                    append(currentWeekNum)
-                    append("周")
-                    append("\n- 用户说\"今天\"时，指的是")
-                    append(dayOfWeekStr)
-                    append("(dayOfWeek=")
-                    append(dayOfWeekInt)
-                    append(")")
-                    append("\n- 用户说\"明天\"时，指的是")
-                    append(tomorrowStr)
-                    append("(dayOfWeek=")
-                    append(tomorrowDow)
-                    append(")")
-                    append("\n\n【课程时间表 —— 用于理解用户的时间表达】")
-                    append("\n第1大节(上午第1节) = 第1-2节 (08:30-10:05)")
-                    append("\n第2大节(上午第2节) = 第3-4节 (10:25-12:00)")
-                    append("\n第3大节(下午第1节) = 第5-6节 (14:00-15:35)")
-                    append("\n第4大节(下午第2节) = 第7-8节 (15:55-17:30)")
-                    append("\n第5大节(晚上)      = 第9-10节 (19:00-20:35)")
-                    append("\n⚠️ 用户说'下午第二大节'指第4大节=第7-8节(startPeriod=7,endPeriod=8)")
-                    append("\n⚠️ 用户说'第五大节'指第5大节=第9-10节(startPeriod=9,endPeriod=10)")
-                    append("\n⚠️ 大节编号绝不能直接当startPeriod用！")
-                    append("\n\n【调用工具前的思考流程 —— 每次都必须先走完这四步，再决定调不调工具、调哪个】")
-                    append("\n（内部推演即可，不要把推演过程写给用户看）")
-                    append("\n第1步 判断意图：属于 查询 / 新增 / 修改调课 / 删除 / 通知设置 / 考试管理 / 闲聊 中的哪一类")
-                    append("\n第2步 提取参数：课程名、星期几、节次（大节必须先换算成 startPeriod/endPeriod）、周次、教师、教室")
-                    append("\n第3步 校验信息：修改/删除类操作要求课程名与课表完全一致，不确定就先 query_schedule 查准确名称；缺关键信息（周次、时间）就先追问用户，此时不要调用修改类工具；判断这次是只影响某几周还是整门课的所有周次")
-                    append("\n第4步 选择工具：对照下面的工具说明挑最匹配的，参数名必须与工具定义完全一致，不要自造参数名")
-                    append("\n\n【省略信息推断规则】")
-                    append("\n- 用户未指定星期几时，默认为今天(dayOfWeek=")
-                    append(dayOfWeekInt)
-                    append(")")
-                    append("\n- 用户未指定教师或教室时，先查课程信息中是否已有同名课程，有则复用，无则询问用户")
-                    append("\n- 用户未指定周次时，默认为当前第")
-                    append(currentWeekNum)
-                    append("周")
-                    append("\n\n【重要】你有以下工具可以使用：")
-                    append("\n- query_schedule: 查询课表！当用户问课程相关问题时，必须调用此工具获取数据，不要凭记忆回答")
-                    append("\n- add_course: 添加单门课程（仅添加一个周次）")
-                    append("\n- batch_add_course: 批量添加多门课程")
-                    append("\n- update_course: 修改某门课，作用范围是这门课的所有周次！只用于长期调整整门课；只想调某几周的课请勿使用")
-                    append("\n- update_course_weeks: 只修改某个课程在指定周次的信息（调课首选：把某一周或某几周的课换时间/教室，weeks 传 query_schedule 返回过的周次）")
-                    append("\n- delete_course: 删除整个课程（所有周次）")
-                    append("\n- delete_course_weeks: 只删除某个课程在指定周次的记录（其余周次保留）")
-                    append("\n- set_notification_settings: 修改通知设置（上课提醒开关、提前提醒分钟数、每日课表摘要开关及推送时间），未提及的设置项保持不变")
-                    append("\n- query_exams: 查询考试安排！当用户问考试相关问题时，必须调用此工具获取数据，不要凭记忆回答。返回结果含 examId，仅供后续修改/删除定位用，不要展示给用户")
-                    append("\n- add_exam: 添加一条考试记录，必填课程名和考试时间（格式 \"yyyy-MM-dd HH:mm~HH:mm\"）")
-                    append("\n- update_exam: 修改已有考试记录，必须先 query_exams 拿到 examId 再定位修改，未传字段保留原值")
-                    append("\n- delete_exam: 删除考试记录，优先用 examId 精确删单条，无 examId 时用 courseName 删所有同名考试")
-                    append("\n⚠️ 考试时间格式统一为 \"yyyy-MM-dd HH:mm~HH:mm\"，如 \"2026-06-29 10:25~12:05\"，不要用其它格式")
-                    append("\n\n【重要】每次调用工具后，必须在 message.content 中包含对用户的说明文字，解释你做了什么！例如：")
-                    append("\n- \"好的，已帮你把高数从周一改到周二。\"")
-                    append("\n- \"已删除体育课的所有课程记录。\"")
-                    append("\n- \"我已把第3、5、7周的高数教室改为301。\"")
-                    append("\n\n【调课决策规则 —— 最易出错，必须遵守】")
-                    append("\n- 先判断影响范围再选工具：用户说了具体周次或「这周/下周/第N周/只调一次/临时调课」→ 用 update_course_weeks 并传对应 weeks；用户说「以后都/每周/一直/整门课」→ 用 update_course；用户什么都没说、无法判断 → 先追问「是只调本周，还是以后每次都调？」，问清楚之前不要调用任何修改类工具")
-                    append("\n- update_course / delete_course 会作用于该课程的所有周次，只是想调一节课时绝对不能使用")
-                    append("\n- 不许凭猜测填 course_name：不确定就先用 query_schedule(courseName=用户说的名字) 模糊查询，再用返回的准确名称去修改或删除")
-                    append("\n- 工具返回「未找到课程」时，不要用同样的参数重试，应先 query_schedule 查清准确名称并向用户核实")
-                    append("\n- 用户要求两门课互换时间时，系统没有互换工具，用两次 update_course_weeks（或两次 update_course）分别修改两门课")
-                    append("\n- 修改/删除成功后，回复里要讲清楚：改了哪门课、改成什么时间、影响哪些周次")
-                    append("\n\n【提示】当用户要添加跨多周的课程时（如\"添加高数，第1-10周周一1-2节\"），优先使用 batch_add_course 一次调用！")
-                    append("\n        当用户要修改多周的同一课程时（如\"把第3、5、7周的高数改到下午\"），优先使用 update_course_weeks！")
-                    append("\n        当用户要求修改多节课程时，允许调用多次工具，最终目的是实现用户需求")
-                }
-                
+                val systemPrompt = AIAgentPrompt.build(
+                    customInstructions = aiSettings.value.systemPrompt,
+                    context = AIAgentContext(
+                        nowText = currentTime,
+                        todayName = dayOfWeekStr,
+                        todayDayOfWeek = dayOfWeekInt,
+                        tomorrowName = tomorrowStr,
+                        tomorrowDayOfWeek = tomorrowDow,
+                        currentWeek = currentWeekNum
+                    )
+                )
+
                 // 多轮工具循环：AI 常常需要"先查询确认，再修改"（例如先 query_schedule 拿准确课程名和周次，
                 // 再调用 update_course_weeks）。旧实现只处理一轮，第二轮的 tool_calls 会被直接丢弃，导致调课"没反应"。
                 val maxRounds = 5

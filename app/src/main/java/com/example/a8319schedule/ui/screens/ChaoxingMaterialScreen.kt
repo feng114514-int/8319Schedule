@@ -17,7 +17,6 @@ import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.a8319schedule.data.CxMaterialItem
 import top.yukonga.miuix.kmp.basic.CardDefaults
+import com.example.a8319schedule.ui.components.AppText
 
 /**
  * 课程资料列表页（原生）。
@@ -61,13 +61,13 @@ fun ChaoxingMaterialScreen(
         ) {
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                AppText(
                     text = courseName.ifBlank { "资料" },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Text(
+                AppText(
                     text = when {
                         isLoading -> "正在加载…"
                         materials.isEmpty() -> "暂无资料"
@@ -96,7 +96,7 @@ fun ChaoxingMaterialScreen(
         ) {
             if (folders.isNotEmpty()) {
                 item {
-                    Text(
+                    AppText(
                         text = "文件夹",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -109,7 +109,7 @@ fun ChaoxingMaterialScreen(
             }
             if (files.isNotEmpty()) {
                 item {
-                    Text(
+                    AppText(
                         text = "文件",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -152,7 +152,7 @@ private fun MaterialRow(item: CxMaterialItem, onClick: () -> Unit) {
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                AppText(
                     text = item.name,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
@@ -161,7 +161,7 @@ private fun MaterialRow(item: CxMaterialItem, onClick: () -> Unit) {
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(3.dp))
-                Text(
+                AppText(
                     text = when {
                         item.isCourseware -> "教师课件"
                         item.isFolder -> "文件夹"

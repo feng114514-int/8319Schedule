@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.clip
 import top.yukonga.miuix.kmp.basic.*
+import com.example.a8319schedule.ui.components.AppText
 
 @Composable
 fun SchoolSelectionScreen(
@@ -43,14 +44,14 @@ fun SchoolSelectionScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
+            AppText(
                 text = "请选择您的学校",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
             
-            Text(
+            AppText(
                 text = "不同学校的教务系统需要使用不同的解析方式，请选择您的学校以继续导入课表。",
                 fontSize = 16.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -108,7 +109,7 @@ private fun SchoolCard(
                 
                 Spacer(modifier = Modifier.width(12.dp))
                 
-                Text(
+                AppText(
                     text = name,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -118,7 +119,7 @@ private fun SchoolCard(
             
             Spacer(modifier = Modifier.height(12.dp))
             
-            Text(
+            AppText(
                 text = description,
                 fontSize = 16.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -126,7 +127,7 @@ private fun SchoolCard(
             
             Spacer(modifier = Modifier.height(8.dp))
             
-            Text(
+            AppText(
                 text = url,
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
@@ -134,5 +135,4 @@ private fun SchoolCard(
         }
     }
 }
-
 

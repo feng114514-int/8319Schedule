@@ -31,6 +31,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.widget.Toast as AndroidToast
+import com.example.a8319schedule.ui.components.AppText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,7 +87,7 @@ fun ImportSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 
-                    Text(
+                    AppText(
                         text = "课表设置",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -113,7 +114,7 @@ fun ImportSettingsScreen(
                     Column(
                         modifier = Modifier.padding(20.dp)
                     ) {
-                        Text(
+                        AppText(
                             text = "导入设置",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -122,7 +123,7 @@ fun ImportSettingsScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                         
                         // 导入方式选择
-                        Text(
+                        AppText(
                             text = "导入方式",
                             fontSize = 14.sp,
                             color = hyperOnSurfaceVariant
@@ -157,7 +158,7 @@ fun ImportSettingsScreen(
                                         )
                                     }
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
+                                    AppText(
                                         "覆盖现有",
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Medium,
@@ -190,7 +191,7 @@ fun ImportSettingsScreen(
                                         )
                                     }
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
+                                    AppText(
                                         "创建新课表",
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Medium,
@@ -204,7 +205,7 @@ fun ImportSettingsScreen(
                         
                         if (selectedScheduleOption == "existing") {
                             if (schedules.isNotEmpty()) {
-                                Text(
+                                AppText(
                                     text = "选择要覆盖的课表",
                                     fontSize = 14.sp,
                                     color = hyperOnSurfaceVariant
@@ -235,7 +236,7 @@ fun ImportSettingsScreen(
                                                 modifier = Modifier.size(20.dp)
                                             )
                                             Spacer(modifier = Modifier.width(12.dp))
-                                            Text(
+                                            AppText(
                                                 text = schedule.name,
                                                 fontSize = 15.sp,
                                                 fontWeight = FontWeight.Medium,
@@ -243,7 +244,7 @@ fun ImportSettingsScreen(
                                                 modifier = Modifier.weight(1f)
                                             )
                                             if (schedule.isActive) {
-                                                Text(
+                                                AppText(
                                                     text = "当前",
                                                     fontSize = 12.sp,
                                                     color = hyperPrimary,
@@ -262,7 +263,7 @@ fun ImportSettingsScreen(
                                     }
                                 }
                             } else {
-                                Text(
+                                AppText(
                                     text = "暂无课表，请先创建新课表",
                                     color = Color(0xFFE53935)
                                 )
@@ -271,7 +272,7 @@ fun ImportSettingsScreen(
                             OutlinedTextField(
                                 value = finalScheduleName,
                                 onValueChange = { finalScheduleName = it },
-                                label = { Text("课表名称") },
+                                label = { AppText("课表名称") },
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = hyperPrimary,
@@ -287,7 +288,7 @@ fun ImportSettingsScreen(
                             OutlinedTextField(
                                 value = scheduleDescription,
                                 onValueChange = { scheduleDescription = it },
-                                label = { Text("课表描述（可选）") },
+                                label = { AppText("课表描述（可选）") },
                                 maxLines = 3,
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = OutlinedTextFieldDefaults.colors(
@@ -316,14 +317,14 @@ fun ImportSettingsScreen(
                         Row(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
+                            AppText(
                                 text = "课程列表",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = hyperOnSurface
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(
+                            AppText(
                                 text = "${selectedCourses.size}门",
                                 fontSize = 14.sp,
                                 color = hyperPrimary,
@@ -368,7 +369,7 @@ fun ImportSettingsScreen(
                             contentColor = hyperOnSurfaceVariant
                         )
                     ) {
-                        Text("取消", fontWeight = FontWeight.Medium)
+                        AppText("取消", fontWeight = FontWeight.Medium)
                     }
                     
                     Button(
@@ -446,7 +447,7 @@ fun ImportSettingsScreen(
                                 color = Color.White
                             )
                         } else {
-                            Text("确认导入", fontWeight = FontWeight.SemiBold)
+                            AppText("确认导入", fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -499,21 +500,21 @@ private fun CourseItemHyperOS(
             Column(
                 modifier = Modifier.weight(1f)
             ) {
-                Text(
+                AppText(
                     text = course.name,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
                     color = hyperOnSurface
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
+                AppText(
                     text = "${course.teacher} | ${course.classroom}",
                     fontSize = 13.sp,
                     color = hyperOnSurfaceVariant
                 )
             }
             
-            Text(
+            AppText(
                 text = "周${course.dayOfWeek} 第${course.weekNumber}周",
                 fontSize = 12.sp,
                 color = hyperOnSurfaceVariant

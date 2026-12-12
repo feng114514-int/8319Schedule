@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +54,7 @@ import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.max
 import kotlin.math.roundToInt
+import com.example.a8319schedule.ui.components.AppText
 
 /**
  * 背景图框选：按手机屏幕比例显示一个取景框，支持拖动和双指缩放，
@@ -148,7 +148,7 @@ fun BackgroundCropScreen(
                     .clickable { onCancel() }
             )
             Spacer(Modifier.weight(1f))
-            Text(
+            AppText(
                 text = "调整背景",
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -173,7 +173,7 @@ fun BackgroundCropScreen(
         ) {
             when {
                 loading -> CircularProgressIndicator(color = Color.White)
-                bitmap == null -> Text(
+                bitmap == null -> AppText(
                     text = "图片加载失败",
                     color = Color.White,
                     fontSize = 14.sp
@@ -248,7 +248,7 @@ fun BackgroundCropScreen(
             }
         }
 
-        Text(
+        AppText(
             text = "拖动图片，双指缩放，按手机屏幕比例选取显示区域",
             fontSize = 11.sp,
             color = Color.White.copy(alpha = 0.65f),

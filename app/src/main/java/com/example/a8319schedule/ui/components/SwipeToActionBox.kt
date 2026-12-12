@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,6 +34,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import com.example.a8319schedule.ui.components.AppText
+import com.example.a8319schedule.ui.theme.AppMotion
 
 /**
  * QQ 聊天记录式左滑操作容器
@@ -87,7 +88,7 @@ fun SwipeToActionBox(
                 label = "编辑",
                 modifier = Modifier.weight(1f),
                 onClick = {
-                    scope.launch { offsetX.animateTo(0f, tween(150)) }
+                    scope.launch { offsetX.animateTo(0f, AppMotion.quick()) }
                     onEdit()
                 }
             )
@@ -98,7 +99,7 @@ fun SwipeToActionBox(
                 label = "删除",
                 modifier = Modifier.weight(1f),
                 onClick = {
-                    scope.launch { offsetX.animateTo(0f, tween(150)) }
+                    scope.launch { offsetX.animateTo(0f, AppMotion.quick()) }
                     onDelete()
                 }
             )
@@ -116,7 +117,7 @@ fun SwipeToActionBox(
                     onDragStopped = {
                         scope.launch {
                             val target = if (offsetX.value < -actionWidthPx / 2f) -actionWidthPx else 0f
-                            offsetX.animateTo(target, tween(200))
+                            offsetX.animateTo(target, AppMotion.medium())
                         }
                     }
                 )
@@ -148,7 +149,7 @@ private fun ActionButton(
                 tint = Color.White,
                 modifier = Modifier.size(22.dp)
             )
-            Text(
+            AppText(
                 text = label,
                 color = Color.White,
                 fontSize = 12.sp,

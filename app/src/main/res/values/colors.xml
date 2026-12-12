@@ -9,9 +9,10 @@
     <color name="white">#FFFFFFFF</color>
     
     <!-- 小部件颜色 -->
-    <color name="widget_background">#F5F5F5</color>
-    <color name="widget_bg">#F5F5F5</color>
-    <color name="widget_text_primary">#212121</color>
-    <color name="widget_text_secondary">#757575</color>
-    <color name="widget_placeholder_bg">#E0E0E0</color>
+    <color name="widget_background">#F8F4EF</color>
+    <color name="widget_bg">#F8F4EF</color>
+    <color name="widget_text_primary">#2B211A</color>
+    <color name="widget_text_secondary">#776B62</color>
+    <color name="widget_placeholder_bg">#E7DED4</color>
+    <color name="widget_accent">#E54728</color>
 </resources>

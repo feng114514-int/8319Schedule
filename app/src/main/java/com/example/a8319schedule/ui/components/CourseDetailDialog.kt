@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +37,7 @@ import com.example.a8319schedule.ui.theme.StudioCard
 import com.example.a8319schedule.ui.theme.StudioInk
 import com.example.a8319schedule.ui.theme.StudioLine
 import com.example.a8319schedule.ui.theme.StudioMuted
+import com.example.a8319schedule.ui.components.AppText
 
 private val dayNames = listOf("", "周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
@@ -65,13 +65,13 @@ fun CourseDetailDialog(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                AppText(
                     text = "课程详情",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = StudioInk
                 )
-                Text(
+                AppText(
                     text = "${dayNames.getOrNull(course.dayOfWeek).orEmpty()} · 第${course.weekNumber}周",
                     fontSize = 11.sp,
                     color = StudioMuted,
@@ -99,7 +99,7 @@ fun CourseDetailDialog(
                     .background(Color(course.color))
             )
             Spacer(Modifier.width(10.dp))
-            Text(
+            AppText(
                 text = course.name,
                 fontSize = 22.sp,
                 lineHeight = 28.sp,
@@ -153,7 +153,7 @@ fun CourseDetailDialog(
                     modifier = Modifier.size(17.dp)
                 )
                 Spacer(Modifier.width(6.dp))
-                Text(
+                AppText(
                     text = "删除",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
@@ -180,7 +180,7 @@ fun CourseDetailDialog(
                     modifier = Modifier.size(17.dp)
                 )
                 Spacer(Modifier.width(6.dp))
-                Text(
+                AppText(
                     text = "编辑",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
@@ -200,12 +200,12 @@ private fun InfoRow(label: String, value: String) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        AppText(
             text = label,
             fontSize = 12.sp,
             color = StudioMuted
         )
-        Text(
+        AppText(
             text = value,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,

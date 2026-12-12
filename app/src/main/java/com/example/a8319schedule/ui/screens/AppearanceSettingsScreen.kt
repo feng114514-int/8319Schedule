@@ -35,7 +35,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -77,6 +76,7 @@ import com.example.a8319schedule.ui.theme.studioPalette
 import coil.compose.AsyncImage
 import java.io.File
 import kotlin.math.roundToInt
+import com.example.a8319schedule.ui.components.AppText
 
 private val presetAccents = listOf(
     0xFFE54728L,
@@ -159,20 +159,20 @@ fun AppearanceSettingsScreen(onBack: () -> Unit) {
                     )
                     Spacer(Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        AppText(
                             text = "高等数学",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = StudioInk
                         )
-                        Text(
+                        AppText(
                             text = "第5-6节 · 教1-101",
                             fontSize = 10.sp,
                             color = StudioMuted,
                             modifier = Modifier.padding(top = 2.dp)
                         )
                     }
-                    Text(
+                    AppText(
                         text = "第15周",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
@@ -187,7 +187,7 @@ fun AppearanceSettingsScreen(onBack: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     SectionLabel("主题色", Modifier.weight(1f))
-                    Text(
+                    AppText(
                         text = String.format("#%06X", settings.accent and 0xFFFFFF),
                         fontSize = 10.sp,
                         color = StudioMuted
@@ -292,7 +292,7 @@ fun AppearanceSettingsScreen(onBack: () -> Unit) {
                         )
                     }
                 } else {
-                    Text(
+                    AppText(
                         text = "选择一张图片作为课表背景，支持按手机屏幕比例框选显示区域。",
                         fontSize = 11.sp,
                         color = StudioMuted
@@ -312,7 +312,7 @@ fun AppearanceSettingsScreen(onBack: () -> Unit) {
                 }
 
                 Spacer(Modifier.height(8.dp))
-                Text(
+                AppText(
                     text = "暖纸色 / 灰纸色会自动叠加对应色调的浅蒙版，白色不叠加。",
                     fontSize = 9.sp,
                     color = StudioMuted
@@ -325,13 +325,13 @@ fun AppearanceSettingsScreen(onBack: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        AppText(
                             text = "课程卡片透明",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             color = StudioInk
                         )
-                        Text(
+                        AppText(
                             text = "降低卡片不透明度，让背景图透出来",
                             fontSize = 10.sp,
                             color = StudioMuted,
@@ -352,8 +352,8 @@ fun AppearanceSettingsScreen(onBack: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("不透明度", fontSize = 11.sp, color = StudioMuted)
-                        Text(
+                        AppText("不透明度", fontSize = 11.sp, color = StudioMuted)
+                        AppText(
                             text = "${(cardAlpha * 100).roundToInt()}%",
                             fontSize = 11.sp,
                             color = StudioMuted
@@ -382,13 +382,13 @@ fun AppearanceSettingsScreen(onBack: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        AppText(
                             text = "水波折射",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             color = if (waterSupported) StudioInk else StudioMuted
                         )
-                        Text(
+                        AppText(
                             text = if (waterSupported) {
                                 "整个界面浸在水下，点击或滑动会搅动水波"
                             } else {
@@ -417,8 +417,8 @@ fun AppearanceSettingsScreen(onBack: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("扰动力度", fontSize = 11.sp, color = StudioMuted)
-                        Text(
+                        AppText("扰动力度", fontSize = 11.sp, color = StudioMuted)
+                        AppText(
                             text = "${(intensity * 100).roundToInt()}%",
                             fontSize = 11.sp,
                             color = StudioMuted
@@ -575,19 +575,19 @@ fun HsvColorPicker(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
+            AppText(
                 text = "色相 ${hue.roundToInt()}°",
                 fontSize = 10.sp,
                 color = StudioMuted
             )
-            Text(
+            AppText(
                 text = "饱和度 ${(saturation * 100).roundToInt()}% · 明度 ${(brightness * 100).roundToInt()}%",
                 fontSize = 10.sp,
                 color = StudioMuted
             )
         }
         Spacer(Modifier.height(4.dp))
-        Text(
+        AppText(
             text = hint,
             fontSize = 9.sp,
             color = StudioMuted
@@ -637,13 +637,13 @@ private fun BackgroundOption(
         }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(
+            AppText(
                 text = title,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 color = StudioInk
             )
-            Text(
+            AppText(
                 text = description,
                 fontSize = 10.sp,
                 color = StudioMuted,

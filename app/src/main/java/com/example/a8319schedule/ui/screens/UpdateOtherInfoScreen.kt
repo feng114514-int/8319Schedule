@@ -29,6 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import com.example.a8319schedule.ui.components.AppText
 
 /**
  * 更新其它信息入口页：选择要单独导入的信息类型，进入 WebView 登录后导入。
@@ -149,12 +150,12 @@ fun UpdateOtherInfoScreen(
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        AppText(
                             text = "数据将导入到当前课表",
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Text(
+                        AppText(
                             text = if (activeSchedule != null) "当前课表：${activeSchedule!!.name}"
                             else "暂无激活课表，请先导入或创建课表",
                             fontSize = 13.sp,
@@ -165,7 +166,7 @@ fun UpdateOtherInfoScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            Text(
+            AppText(
                 text = "选择要更新的信息",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -208,7 +209,7 @@ fun UpdateOtherInfoScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Text(
+            AppText(
                 text = "说明：登录教务系统后，点击右上角 ✓ 即可导入对应信息，不会影响课表。",
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
@@ -248,8 +249,8 @@ private fun OtherInfoOptionCard(
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                Text(description, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                AppText(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                AppText(description, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,

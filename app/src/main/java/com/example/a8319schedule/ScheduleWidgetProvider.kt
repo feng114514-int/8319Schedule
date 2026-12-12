@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import com.example.a8319schedule.data.Course
@@ -20,92 +21,106 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.*
-import android.util.Log
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
-/**
- * 小部件尺寸枚举
- */
 enum class WidgetSize {
-    SMALL,   // 2×2 (110×110dp)
-    MEDIUM,  // 4×2 (300×110dp)
-    LARGE    // 4×4 (300×250dp)
+    SMALL,
+    MEDIUM,
+    LARGE
 }
 
-/**
- * 4×2中部件 Provider
- * 同时包含所有尺寸的共享逻辑
- */
+private data class TodayWidgetData(
+    val courses: List<Course>,
+    val weekNumber: Int
+)
+
+private data class CourseRowIds(
+    val root: Int,
+    val accent: Int,
+    val name: Int,
+    val time: Int,
+    val location: Int,
+    val status: Int
+)
+
 open class ScheduleWidgetProvider : AppWidgetProvider() {
-    
+
     companion object {
         const val TODAY_COURSES_WIDGET = 1
-        
+
         private const val ACTION_MIUI_WIDGET_REFRESH = "miui.widget.action.MIUI_WIDGET_REFRESH"
-        
-        // 使用受管理的 CoroutineScope，避免泄漏
+        private const val THEME_PREFS = "app_theme_settings"
+        private const val KEY_ACCENT = "accent"
+
         private val widgetScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-        
-        // 防抖动时间阈值（毫秒）
         private var lastUpdateTime = 0L
-        
+
         open fun getWidgetSize(): WidgetSize = WidgetSize.MEDIUM
-        
+
         fun forceUpdateAllWidgets(context: Context) {
             lastUpdateTime = 0L
             performUpdateAllWidgets(context)
         }
-        
+
         fun updateAllWidgets(context: Context) {
             val currentTime = System.currentTimeMillis()
             if (currentTime - lastUpdateTime < 1000) return
             lastUpdateTime = currentTime
             performUpdateAllWidgets(context)
         }
-        
+
         private fun performUpdateAllWidgets(context: Context) {
-            try {
-                widgetScope.launch {
-                    try {
-                        withContext(Dispatchers.Main) {
-                            val appWidgetManager = AppWidgetManager.getInstance(context)
-                            updateWidgetsForProvider(context, appWidgetManager, ScheduleWidgetProvider::class.java, WidgetSize.MEDIUM)
-                            updateWidgetsForProvider(context, appWidgetManager, ScheduleWidgetProviderSmall::class.java, WidgetSize.SMALL)
-                            updateWidgetsForProvider(context, appWidgetManager, ScheduleWidgetProviderLarge::class.java, WidgetSize.LARGE)
-                        }
-                    } catch (e: Exception) {
-                        android.util.Log.e("ScheduleWidget", "performUpdateAllWidgets failed", e)
+            widgetScope.launch {
+                runCatching {
+                    withContext(Dispatchers.Main) {
+                        val manager = AppWidgetManager.getInstance(context)
+                        updateWidgetsForProvider(
+                            context, manager, ScheduleWidgetProvider::class.java, WidgetSize.MEDIUM
+                        )
+                        updateWidgetsForProvider(
+                            context, manager, ScheduleWidgetProviderSmall::class.java, WidgetSize.SMALL
+                        )
+                        updateWidgetsForProvider(
+                            context, manager, ScheduleWidgetProviderLarge::class.java, WidgetSize.LARGE
+                        )
                     }
+                }.onFailure {
+                    Log.e("ScheduleWidget", "performUpdateAllWidgets failed", it)
                 }
-            } catch (e: Exception) {
-                android.util.Log.e("ScheduleWidget", "performUpdateAllWidgets launch failed", e)
             }
         }
-        
+
         private suspend fun updateWidgetsForProvider(
-            context: Context, 
-            appWidgetManager: AppWidgetManager, 
-            providerClass: Class<*>, 
+            context: Context,
+            appWidgetManager: AppWidgetManager,
+            providerClass: Class<*>,
             size: WidgetSize
         ) {
-            try {
-                val componentName = ComponentName(context, providerClass)
-                val appWidgetIds = appWidgetManager.getAppWidgetIds(componentName)
-                appWidgetIds.forEach { appWidgetId ->
-                    updateAppWidgetForSize(context, appWidgetManager, appWidgetId, size)
-                }
-            } catch (e: Exception) {
-                Log.e("ScheduleWidget", "updateWidgetsForProvider failed for $providerClass", e)
+            runCatching {
+                val ids = appWidgetManager.getAppWidgetIds(ComponentName(context, providerClass))
+                ids.forEach { updateAppWidgetForSize(context, appWidgetManager, it, size) }
+            }.onFailure {
+                Log.e("ScheduleWidget", "updateWidgetsForProvider failed for $providerClass", it)
             }
         }
-        
-        suspend fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, fallbackSize: WidgetSize = WidgetSize.MEDIUM) = withContext(Dispatchers.IO) {
+
+        suspend fun updateAppWidget(
+            context: Context,
+            appWidgetManager: AppWidgetManager,
+            appWidgetId: Int,
+            fallbackSize: WidgetSize = WidgetSize.MEDIUM
+        ) = withContext(Dispatchers.IO) {
             val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
-            val size = determineWidgetSize(options, fallbackSize)
-            updateAppWidgetForSize(context, appWidgetManager, appWidgetId, size)
+            updateAppWidgetForSize(
+                context, appWidgetManager, appWidgetId,
+                determineWidgetSize(options, fallbackSize)
+            )
         }
-        
-        private fun determineWidgetSize(options: Bundle?, fallbackSize: WidgetSize): WidgetSize {
+
+        private fun determineWidgetSize(options: Bundle?, fallback: WidgetSize): WidgetSize {
             val minWidth = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
             val minHeight = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
             if (minWidth > 0 && minHeight > 0) {
@@ -115,405 +130,344 @@ open class ScheduleWidgetProvider : AppWidgetProvider() {
                     else -> WidgetSize.MEDIUM
                 }
             }
-            return fallbackSize
+            return fallback
         }
-        
+
         private suspend fun updateAppWidgetForSize(
-            context: Context, 
-            appWidgetManager: AppWidgetManager, 
-            appWidgetId: Int, 
+            context: Context,
+            appWidgetManager: AppWidgetManager,
+            appWidgetId: Int,
             size: WidgetSize
         ) = withContext(Dispatchers.IO) {
-            try {
+            runCatching {
                 val views = createBaseWidgetView(context, appWidgetId, size)
-                
-                val currentTime = Calendar.getInstance()
-                val dayOfWeek = when (currentTime.get(Calendar.DAY_OF_WEEK)) {
-                    Calendar.MONDAY -> "周一"
-                    Calendar.TUESDAY -> "周二"
-                    Calendar.WEDNESDAY -> "周三"
-                    Calendar.THURSDAY -> "周四"
-                    Calendar.FRIDAY -> "周五"
-                    Calendar.SATURDAY -> "周六"
-                    Calendar.SUNDAY -> "周日"
-                    else -> "周一"
+                val now = Calendar.getInstance()
+                val accent = themeAccent(context)
+                val dateLabel = SimpleDateFormat("M月d日 EEEE", Locale.CHINA).format(Date())
+
+                views.setInt(R.id.widget_accent, "setBackgroundColor", accent)
+                views.setTextViewText(
+                    R.id.widget_title,
+                    if (size == WidgetSize.SMALL) "今天" else "今日课程"
+                )
+                views.setTextViewText(R.id.day_of_week, dateLabel)
+                views.setTextViewText(R.id.no_courses_text, "正在加载…")
+                views.setViewVisibility(R.id.no_courses_text, View.VISIBLE)
+                if (size == WidgetSize.SMALL) {
+                    views.setViewVisibility(R.id.course_info_layout, View.GONE)
+                } else {
+                    views.setViewVisibility(R.id.courses_list, View.GONE)
+                    hideAllRows(views, if (size == WidgetSize.LARGE) 5 else 3)
                 }
-                
+
+                withContext(Dispatchers.Main) {
+                    appWidgetManager.updateAppWidget(appWidgetId, views)
+                }
+
+                val data = getTodayData(context)
+                if (size == WidgetSize.LARGE) {
+                    views.setTextViewText(R.id.widget_week, "第${data.weekNumber}周")
+                }
+
                 when (size) {
-                    WidgetSize.SMALL -> {
-                        views.setTextViewText(R.id.widget_title, "今日课表")
-                        views.setTextViewText(R.id.day_of_week, dayOfWeek)
-                        views.setTextViewText(R.id.no_courses_text, "正在加载...")
-                        views.setViewVisibility(R.id.no_courses_text, View.VISIBLE)
-                        views.setViewVisibility(R.id.course_info_layout, View.GONE)
-                    }
-                    WidgetSize.MEDIUM -> {
-                        views.setTextViewText(R.id.widget_title, "今日课程")
-                        views.setTextViewText(R.id.day_of_week, dayOfWeek)
-                        views.setTextViewText(R.id.no_courses_text, "正在加载...")
-                        views.setViewVisibility(R.id.no_courses_text, View.VISIBLE)
-                        views.setViewVisibility(R.id.courses_list, View.GONE)
-                    }
-                    WidgetSize.LARGE -> {
-                        views.setTextViewText(R.id.widget_title, "今日课程")
-                        views.setTextViewText(R.id.day_of_week, dayOfWeek)
-                        views.setTextViewText(R.id.no_courses_text, "正在加载...")
-                        views.setViewVisibility(R.id.no_courses_text, View.VISIBLE)
-                        views.setViewVisibility(R.id.courses_list, View.GONE)
-                    }
+                    WidgetSize.SMALL -> updateSmall(views, data.courses, now, accent)
+                    WidgetSize.MEDIUM -> updateTimeline(views, data.courses, now, accent, 3)
+                    WidgetSize.LARGE -> updateTimeline(views, data.courses, now, accent, 5)
                 }
-                
+
                 withContext(Dispatchers.Main) {
                     appWidgetManager.updateAppWidget(appWidgetId, views)
                 }
-                
-                val courses = getCurrentDayCourses(context)
-                updateCourseContent(views, courses, currentTime, size)
-                
-                withContext(Dispatchers.Main) {
-                    appWidgetManager.updateAppWidget(appWidgetId, views)
-                }
-                
-            } catch (e: Exception) {
-                Log.e("ScheduleWidget", "updateAppWidgetForSize failed", e)
+            }.onFailure {
+                Log.e("ScheduleWidget", "updateAppWidgetForSize failed", it)
                 showErrorView(context, appWidgetManager, appWidgetId, size)
             }
         }
-        
-        private fun createBaseWidgetView(context: Context, appWidgetId: Int, size: WidgetSize): RemoteViews {
+
+        private fun createBaseWidgetView(
+            context: Context,
+            appWidgetId: Int,
+            size: WidgetSize
+        ): RemoteViews {
             val layoutId = when (size) {
                 WidgetSize.SMALL -> R.layout.widget_small
                 WidgetSize.MEDIUM -> R.layout.widget_today_courses
                 WidgetSize.LARGE -> R.layout.widget_large
             }
             val views = RemoteViews(context.packageName, layoutId)
-            
+
             val intent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
                 putExtra("from_widget", true)
             }
-            
             val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             } else {
                 PendingIntent.FLAG_UPDATE_CURRENT
             }
-            
             val pendingIntent = PendingIntent.getActivity(context, appWidgetId, intent, flags)
             views.setOnClickPendingIntent(android.R.id.background, pendingIntent)
-            
             return views
         }
-        
-        private suspend fun showErrorView(
-            context: Context, 
-            appWidgetManager: AppWidgetManager, 
-            appWidgetId: Int, 
-            size: WidgetSize
-        ) {
-            try {
-                val views = createBaseWidgetView(context, appWidgetId, size)
-                when (size) {
-                    WidgetSize.SMALL -> {
-                        views.setTextViewText(R.id.no_courses_text, "加载失败")
-                        views.setViewVisibility(R.id.no_courses_text, View.VISIBLE)
-                        views.setViewVisibility(R.id.course_info_layout, View.GONE)
-                    }
-                    WidgetSize.MEDIUM, WidgetSize.LARGE -> {
-                        views.setTextViewText(R.id.no_courses_text, "加载课程失败，请打开应用导入课表")
-                        views.setViewVisibility(R.id.no_courses_text, View.VISIBLE)
-                        views.setViewVisibility(R.id.courses_list, View.GONE)
-                    }
-                }
-                
-                withContext(Dispatchers.Main) {
-                    appWidgetManager.updateAppWidget(appWidgetId, views)
-                }
-            } catch (e: Exception) {
-                Log.e("ScheduleWidget", "showErrorView failed", e)
-            }
-        }
-        
-        private suspend fun getCurrentDayCourses(context: Context): List<Course> = withContext(Dispatchers.IO) {
-            try {
+
+        private suspend fun getTodayData(context: Context): TodayWidgetData = withContext(Dispatchers.IO) {
+            runCatching {
                 val database = CourseDatabase.getDatabase(context)
                 val courseDao = database.courseDao()
                 val scheduleInfoDao = database.scheduleInfoDao()
-                
+
                 val calendar = Calendar.getInstance()
-                val dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK)
-                
+                val rawDay = calendar.get(Calendar.DAY_OF_WEEK)
+                val dayOfWeek = if (rawDay == Calendar.SUNDAY) 7 else rawDay - 1
                 val activeSchedule = scheduleInfoDao.getActiveSchedule()
-                val activeScheduleId = activeSchedule?.id ?: 1L
-                
-                // 使用统一的 WeekCalculator 计算当前周次
-                val weekNumber = try {
+                val scheduleId = activeSchedule?.id ?: 1L
+                val weekNumber = runCatching {
                     WeekCalculator.calculateCurrentWeekForSchedule(activeSchedule)
-                } catch (e: Exception) {
-                    Log.w("ScheduleWidget", "Week calculation failed, fallback to week 1", e)
-                    1
-                }
-                
-                val ourDayOfWeek = if (dayOfWeek == Calendar.SUNDAY) 7 else dayOfWeek - 1
-                
-                val coursesFlow = courseDao.getCoursesByScheduleIdAndDay(activeScheduleId, ourDayOfWeek)
-                val coursesList = coursesFlow.first()
-                
-                val currentHour = calendar.get(Calendar.HOUR_OF_DAY)
-                val currentMinute = calendar.get(Calendar.MINUTE)
-                
-                Log.d("ScheduleWidget", "Query: scheduleId=$activeScheduleId, week=$weekNumber, day=$ourDayOfWeek, totalCourses=${coursesList.size}")
-                
-                // 使用 CourseScheduleTimes 判断课程是否已结束
-                val result = coursesList
-                    .filter { course -> 
-                        val matchWeek = weekNumber == course.weekNumber
-                        val notEnded = !CourseScheduleTimes.isCourseEnded(course.endPeriod, currentHour, currentMinute)
-                        matchWeek && notEnded 
-                    }
-                    .sortedBy { course -> CourseScheduleTimes.getStartMinuteOfDay(course.startPeriod) }
-                
-                Log.d("ScheduleWidget", "Filtered: ${result.size} active courses (weekMatch filter applied)")
-                result
-                
-            } catch (e: Exception) {
-                Log.e("ScheduleWidget", "getCurrentDayCourses failed", e)
-                emptyList()
+                }.getOrDefault(1)
+
+                val todayCourses = courseDao
+                    .getCoursesByScheduleIdAndDay(scheduleId, dayOfWeek)
+                    .first()
+                    .filter { it.weekNumber == weekNumber }
+                    .sortedBy { CourseScheduleTimes.getStartMinuteOfDay(it.startPeriod) }
+
+                TodayWidgetData(todayCourses, weekNumber)
+            }.getOrElse {
+                Log.e("ScheduleWidget", "getTodayData failed", it)
+                TodayWidgetData(emptyList(), 1)
             }
         }
-        
-        private fun updateCourseContent(views: RemoteViews, courses: List<Course>, currentTime: Calendar, size: WidgetSize) {
-            try {
-                when (size) {
-                    WidgetSize.SMALL -> updateSmallCourseContent(views, courses, currentTime)
-                    WidgetSize.MEDIUM -> updateMediumCourseContent(views, courses, currentTime)
-                    WidgetSize.LARGE -> updateLargeCourseContent(views, courses, currentTime)
-                }
-            } catch (e: Exception) {
-                Log.e("ScheduleWidget", "updateCourseContent failed", e)
-                when (size) {
-                    WidgetSize.SMALL -> {
-                        views.setTextViewText(R.id.no_courses_text, "加载课程失败")
-                        views.setViewVisibility(R.id.no_courses_text, View.VISIBLE)
-                        views.setViewVisibility(R.id.course_info_layout, View.GONE)
-                    }
-                    WidgetSize.MEDIUM, WidgetSize.LARGE -> {
-                        views.setTextViewText(R.id.no_courses_text, "加载课程失败")
-                        views.setViewVisibility(R.id.no_courses_text, View.VISIBLE)
-                        views.setViewVisibility(R.id.courses_list, View.GONE)
-                    }
-                }
-            }
-        }
-        
-        private fun updateSmallCourseContent(views: RemoteViews, courses: List<Course>, currentTime: Calendar) {
+
+        private fun updateSmall(
+            views: RemoteViews,
+            courses: List<Course>,
+            now: Calendar,
+            accent: Int
+        ) {
             if (courses.isEmpty()) {
-                views.setTextViewText(R.id.no_courses_text, "今天没有课程")
+                views.setTextViewText(R.id.no_courses_text, "今天没有课")
                 views.setViewVisibility(R.id.no_courses_text, View.VISIBLE)
                 views.setViewVisibility(R.id.course_info_layout, View.GONE)
                 return
             }
-            
+
+            val hour = now.get(Calendar.HOUR_OF_DAY)
+            val minute = now.get(Calendar.MINUTE)
+            val current = courses.firstOrNull {
+                CourseScheduleTimes.isCourseStarted(it.startPeriod, hour, minute) &&
+                    !CourseScheduleTimes.isCourseEnded(it.endPeriod, hour, minute)
+            }
+            val next = courses.firstOrNull {
+                !CourseScheduleTimes.isCourseStarted(it.startPeriod, hour, minute)
+            }
+
+            val focus = current ?: next
+            if (focus == null) {
+                views.setTextViewText(R.id.no_courses_text, "今天的课已结束")
+                views.setViewVisibility(R.id.no_courses_text, View.VISIBLE)
+                views.setViewVisibility(R.id.course_info_layout, View.GONE)
+                return
+            }
+
             views.setViewVisibility(R.id.no_courses_text, View.GONE)
             views.setViewVisibility(R.id.course_info_layout, View.VISIBLE)
-            
-            val course = courses.first()
-            val currentHour = currentTime.get(Calendar.HOUR_OF_DAY)
-            val currentMinute = currentTime.get(Calendar.MINUTE)
-            val courseStarted = CourseScheduleTimes.isCourseStarted(course.startPeriod, currentHour, currentMinute)
-            
-            views.setTextViewText(R.id.course_name_small, course.name)
-            
-            if (courseStarted) {
-                views.setTextViewText(R.id.course_status_small, "进行中 · ${course.startPeriod}-${course.endPeriod}节")
-                views.setTextViewText(R.id.course_location_small, course.classroom)
-            } else {
-                views.setTextViewText(R.id.course_status_small, CourseScheduleTimes.getCourseTimeString(course.startPeriod, course.endPeriod))
-                val locationText = if (course.teacher.isNotBlank()) {
-                    "${course.classroom} | ${course.teacher}"
-                } else {
-                    course.classroom
-                }
-                views.setTextViewText(R.id.course_location_small, locationText)
-            }
+            views.setInt(
+                R.id.widget_accent, "setBackgroundColor",
+                focus.color.toInt().takeIf { it != 0 } ?: accent
+            )
+            views.setTextViewText(R.id.course_name_small, focus.name)
+            val time = CourseScheduleTimes.getCourseTimeString(focus.startPeriod, focus.endPeriod)
+            views.setTextViewText(
+                R.id.course_status_small,
+                if (current != null) "正在上课 · $time" else "下一节 · $time"
+            )
+            views.setTextViewText(
+                R.id.course_location_small,
+                locationText(focus).ifBlank { "地点待定" }
+            )
         }
-        
-        private fun updateMediumCourseContent(views: RemoteViews, courses: List<Course>, currentTime: Calendar) {
+
+        private fun updateTimeline(
+            views: RemoteViews,
+            courses: List<Course>,
+            now: Calendar,
+            accent: Int,
+            maxRows: Int
+        ) {
             if (courses.isEmpty()) {
-                views.setTextViewText(R.id.no_courses_text, "今天没有课程")
+                hideAllRows(views, maxRows)
+                views.setTextViewText(R.id.no_courses_text, "今天没有课")
                 views.setViewVisibility(R.id.no_courses_text, View.VISIBLE)
                 views.setViewVisibility(R.id.courses_list, View.GONE)
                 return
             }
-            
+
             views.setViewVisibility(R.id.no_courses_text, View.GONE)
             views.setViewVisibility(R.id.courses_list, View.VISIBLE)
-            
-            val currentHour = currentTime.get(Calendar.HOUR_OF_DAY)
-            val currentMinute = currentTime.get(Calendar.MINUTE)
-            val displayCourses = courses.take(3)
-            
-            for ((index, course) in displayCourses.withIndex()) {
-                setCourseInfoMedium(views, course, index + 1, currentHour, currentMinute)
+
+            val hour = now.get(Calendar.HOUR_OF_DAY)
+            val minute = now.get(Calendar.MINUTE)
+            val current = courses.firstOrNull {
+                CourseScheduleTimes.isCourseStarted(it.startPeriod, hour, minute) &&
+                    !CourseScheduleTimes.isCourseEnded(it.endPeriod, hour, minute)
             }
-            
-            for (i in displayCourses.size..2) {
-                views.setViewVisibility(
-                    when (i) {
-                        0 -> R.id.course_1
-                        1 -> R.id.course_2
-                        else -> R.id.course_3
-                    }, View.GONE
+            val next = courses.firstOrNull {
+                !CourseScheduleTimes.isCourseStarted(it.startPeriod, hour, minute)
+            }
+            val secondary = 0xFF776B62.toInt()
+
+            courses.take(maxRows).forEachIndexed { index, course ->
+                val ids = rowIds(index + 1) ?: return@forEachIndexed
+                val started = CourseScheduleTimes.isCourseStarted(course.startPeriod, hour, minute)
+                val ended = CourseScheduleTimes.isCourseEnded(course.endPeriod, hour, minute)
+                val isCurrent = course.id == current?.id
+                val isNext = course.id == next?.id
+
+                views.setViewVisibility(ids.root, View.VISIBLE)
+                views.setInt(
+                    ids.accent, "setBackgroundColor",
+                    course.color.toInt().takeIf { it != 0 } ?: accent
+                )
+                views.setTextViewText(ids.name, course.name)
+                views.setTextViewText(
+                    ids.time,
+                    CourseScheduleTimes.getCourseTimeString(course.startPeriod, course.endPeriod)
+                )
+                views.setTextViewText(ids.location, locationText(course).ifBlank { "地点待定" })
+                views.setTextViewText(
+                    ids.status,
+                    when {
+                        ended -> "已结束"
+                        isCurrent -> "进行中"
+                        isNext -> "下一节"
+                        started -> "进行中"
+                        else -> "未开始"
+                    }
+                )
+                views.setTextColor(
+                    ids.status,
+                    if (isCurrent || isNext) accent else secondary
                 )
             }
-        }
-        
-        private fun setCourseInfoMedium(views: RemoteViews, course: Course, index: Int, currentHour: Int, currentMinute: Int) {
-            try {
-                val courseStarted = CourseScheduleTimes.isCourseStarted(course.startPeriod, currentHour, currentMinute)
-                
-                val nameId = when (index) { 1 -> R.id.course_name_1; 2 -> R.id.course_name_2; else -> R.id.course_name_3 }
-                val periodId = when (index) { 1 -> R.id.course_period_1; 2 -> R.id.course_period_2; else -> R.id.course_period_3 }
-                val timeId = when (index) { 1 -> R.id.course_time_range_1; 2 -> R.id.course_time_range_2; else -> R.id.course_time_range_3 }
-                val locationId = when (index) { 1 -> R.id.course_location_1; 2 -> R.id.course_location_2; else -> R.id.course_location_3 }
-                val courseId = when (index) { 1 -> R.id.course_1; 2 -> R.id.course_2; else -> R.id.course_3 }
-                
-                views.setTextViewText(nameId, course.name)
-                views.setTextViewText(periodId, if (courseStarted) "进行中" else "未开始")
-                
-                if (courseStarted) {
-                    views.setTextViewText(timeId, "")
-                    views.setTextViewText(locationId, "${course.startPeriod}-${course.endPeriod}节")
-                } else {
-                    views.setTextViewText(timeId, CourseScheduleTimes.getCourseTimeString(course.startPeriod, course.endPeriod))
-                    val locationText = if (course.teacher.isNotBlank()) "${course.classroom} | ${course.teacher}" else course.classroom
-                    views.setTextViewText(locationId, locationText)
-                }
-                
-                views.setViewVisibility(courseId, View.VISIBLE)
-            } catch (e: Exception) {
-                Log.e("ScheduleWidget", "setCourseInfoMedium failed for index $index", e)
+
+            for (index in courses.size until maxRows) {
+                rowIds(index + 1)?.let { views.setViewVisibility(it.root, View.GONE) }
             }
         }
-        
-        private fun updateLargeCourseContent(views: RemoteViews, courses: List<Course>, currentTime: Calendar) {
-            if (courses.isEmpty()) {
-                views.setTextViewText(R.id.no_courses_text, "今天没有课程")
+
+        private fun locationText(course: Course): String {
+            return buildString {
+                append(course.classroom.ifBlank { "地点待定" })
+                if (course.teacher.isNotBlank()) {
+                    append(" · ")
+                    append(course.teacher)
+                }
+            }
+        }
+
+        private fun hideAllRows(views: RemoteViews, count: Int) {
+            for (index in 1..count) {
+                rowIds(index)?.let { views.setViewVisibility(it.root, View.GONE) }
+            }
+        }
+
+        private fun rowIds(index: Int): CourseRowIds? {
+            return when (index) {
+                1 -> CourseRowIds(
+                    R.id.course_1, R.id.course_accent_1, R.id.course_name_1,
+                    R.id.course_time_range_1, R.id.course_location_1, R.id.course_period_1
+                )
+                2 -> CourseRowIds(
+                    R.id.course_2, R.id.course_accent_2, R.id.course_name_2,
+                    R.id.course_time_range_2, R.id.course_location_2, R.id.course_period_2
+                )
+                3 -> CourseRowIds(
+                    R.id.course_3, R.id.course_accent_3, R.id.course_name_3,
+                    R.id.course_time_range_3, R.id.course_location_3, R.id.course_period_3
+                )
+                4 -> CourseRowIds(
+                    R.id.course_4, R.id.course_accent_4, R.id.course_name_4,
+                    R.id.course_time_range_4, R.id.course_location_4, R.id.course_period_4
+                )
+                5 -> CourseRowIds(
+                    R.id.course_5, R.id.course_accent_5, R.id.course_name_5,
+                    R.id.course_time_range_5, R.id.course_location_5, R.id.course_period_5
+                )
+                else -> null
+            }
+        }
+
+        private fun themeAccent(context: Context): Int {
+            return context
+                .getSharedPreferences(THEME_PREFS, Context.MODE_PRIVATE or Context.MODE_MULTI_PROCESS)
+                .getInt(KEY_ACCENT, 0xFFE54728.toInt())
+        }
+
+        private suspend fun showErrorView(
+            context: Context,
+            appWidgetManager: AppWidgetManager,
+            appWidgetId: Int,
+            size: WidgetSize
+        ) {
+            runCatching {
+                val views = createBaseWidgetView(context, appWidgetId, size)
+                views.setTextViewText(R.id.widget_title, "今日课程")
+                views.setTextViewText(R.id.no_courses_text, "课程加载失败\n打开应用刷新课表")
                 views.setViewVisibility(R.id.no_courses_text, View.VISIBLE)
-                views.setViewVisibility(R.id.courses_list, View.GONE)
-                return
-            }
-            
-            views.setViewVisibility(R.id.no_courses_text, View.GONE)
-            views.setViewVisibility(R.id.courses_list, View.VISIBLE)
-            
-            val currentHour = currentTime.get(Calendar.HOUR_OF_DAY)
-            val currentMinute = currentTime.get(Calendar.MINUTE)
-            val displayCourses = courses.take(5)
-            
-            for ((index, course) in displayCourses.withIndex()) {
-                setCourseInfoLarge(views, course, index + 1, currentHour, currentMinute)
-            }
-            
-            for (i in displayCourses.size..4) {
-                val courseId = when (i) {
-                    0 -> R.id.course_1
-                    1 -> R.id.course_2
-                    2 -> R.id.course_3
-                    3 -> R.id.course_4
-                    else -> R.id.course_5
-                }
-                views.setViewVisibility(courseId, View.GONE)
-            }
-        }
-        
-        private fun setCourseInfoLarge(views: RemoteViews, course: Course, index: Int, currentHour: Int, currentMinute: Int) {
-            try {
-                val courseStarted = CourseScheduleTimes.isCourseStarted(course.startPeriod, currentHour, currentMinute)
-                
-                val nameId = when (index) {
-                    1 -> R.id.course_name_1; 2 -> R.id.course_name_2; 3 -> R.id.course_name_3
-                    4 -> R.id.course_name_4; else -> R.id.course_name_5
-                }
-                val periodId = when (index) {
-                    1 -> R.id.course_period_1; 2 -> R.id.course_period_2; 3 -> R.id.course_period_3
-                    4 -> R.id.course_period_4; else -> R.id.course_period_5
-                }
-                val timeId = when (index) {
-                    1 -> R.id.course_time_range_1; 2 -> R.id.course_time_range_2; 3 -> R.id.course_time_range_3
-                    4 -> R.id.course_time_range_4; else -> R.id.course_time_range_5
-                }
-                val locationId = when (index) {
-                    1 -> R.id.course_location_1; 2 -> R.id.course_location_2; 3 -> R.id.course_location_3
-                    4 -> R.id.course_location_4; else -> R.id.course_location_5
-                }
-                val courseId = when (index) {
-                    1 -> R.id.course_1; 2 -> R.id.course_2; 3 -> R.id.course_3
-                    4 -> R.id.course_4; else -> R.id.course_5
-                }
-                
-                views.setTextViewText(nameId, course.name)
-                views.setTextViewText(periodId, if (courseStarted) "进行中" else "未开始")
-                
-                if (courseStarted) {
-                    views.setTextViewText(timeId, "")
-                    views.setTextViewText(locationId, "${course.startPeriod}-${course.endPeriod}节")
+                if (size == WidgetSize.SMALL) {
+                    views.setViewVisibility(R.id.course_info_layout, View.GONE)
                 } else {
-                    views.setTextViewText(timeId, CourseScheduleTimes.getCourseTimeString(course.startPeriod, course.endPeriod))
-                    val locationText = if (course.teacher.isNotBlank()) "${course.classroom} | ${course.teacher}" else course.classroom
-                    views.setTextViewText(locationId, locationText)
+                    views.setViewVisibility(R.id.courses_list, View.GONE)
                 }
-                
-                views.setViewVisibility(courseId, View.VISIBLE)
-            } catch (e: Exception) {
-                Log.e("ScheduleWidget", "setCourseInfoLarge failed for index $index", e)
+                withContext(Dispatchers.Main) {
+                    appWidgetManager.updateAppWidget(appWidgetId, views)
+                }
+            }.onFailure {
+                Log.e("ScheduleWidget", "showErrorView failed", it)
             }
         }
     }
-    
-    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+
+    override fun onUpdate(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetIds: IntArray
+    ) {
         val fallbackSize = when (this) {
             is ScheduleWidgetProviderSmall -> WidgetSize.SMALL
             is ScheduleWidgetProviderLarge -> WidgetSize.LARGE
             else -> WidgetSize.MEDIUM
         }
-        Log.d("ScheduleWidget", "onUpdate called, ids=${appWidgetIds.toList()}, size=$fallbackSize")
-        for (appWidgetId in appWidgetIds) {
+        appWidgetIds.forEach { appWidgetId ->
             widgetScope.launch {
-                try {
+                runCatching {
                     updateAppWidget(context, appWidgetManager, appWidgetId, fallbackSize)
-                } catch (e: Exception) {
-                    Log.e("ScheduleWidget", "onUpdate failed for widget $appWidgetId", e)
+                }.onFailure {
+                    Log.e("ScheduleWidget", "onUpdate failed for widget $appWidgetId", it)
                 }
             }
         }
     }
-    
+
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
-        Log.d("ScheduleWidget", "onEnabled: first widget added, starting periodic update")
-        try {
+        runCatching {
             SimpleWidgetUpdater.startPeriodicUpdate(context.applicationContext)
-        } catch (e: Exception) {
-            Log.e("ScheduleWidget", "Failed to start periodic update", e)
+        }.onFailure {
+            Log.e("ScheduleWidget", "Failed to start periodic update", it)
         }
         updateAllWidgets(context)
     }
-    
+
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        Log.d("ScheduleWidget", "onDisabled: last widget removed, stopping periodic update")
-        try {
+        runCatching {
             SimpleWidgetUpdater.stopPeriodicUpdate(context.applicationContext)
-        } catch (e: Exception) {
-            Log.e("ScheduleWidget", "Failed to stop periodic update", e)
+        }.onFailure {
+            Log.e("ScheduleWidget", "Failed to stop periodic update", it)
         }
     }
-    
-    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
-        super.onDeleted(context, appWidgetIds)
-    }
-    
+
     override fun onAppWidgetOptionsChanged(
         context: Context,
         appWidgetManager: AppWidgetManager,
@@ -526,32 +480,26 @@ open class ScheduleWidgetProvider : AppWidgetProvider() {
         }
         onUpdate(context, appWidgetManager, intArrayOf(appWidgetId))
     }
-    
+
     override fun onRestored(context: Context, oldWidgetIds: IntArray, newWidgetIds: IntArray) {
         super.onRestored(context, oldWidgetIds, newWidgetIds)
         lastUpdateTime = 0L
         updateAllWidgets(context)
     }
-    
+
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == ACTION_MIUI_WIDGET_REFRESH) {
-            val appWidgetManager = AppWidgetManager.getInstance(context)
-            val componentName = ComponentName(context, this::class.java)
-            val appWidgetIds = appWidgetManager.getAppWidgetIds(componentName)
-            onUpdate(context, appWidgetManager, appWidgetIds)
+            val manager = AppWidgetManager.getInstance(context)
+            onUpdate(
+                context,
+                manager,
+                manager.getAppWidgetIds(ComponentName(context, this::class.java))
+            )
         }
     }
 }
 
-class ScheduleWidgetProviderSmall : ScheduleWidgetProvider() {
-    override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-    }
-}
+class ScheduleWidgetProviderSmall : ScheduleWidgetProvider()
 
-class ScheduleWidgetProviderLarge : ScheduleWidgetProvider() {
-    override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-    }
-}
+class ScheduleWidgetProviderLarge : ScheduleWidgetProvider()

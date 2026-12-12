@@ -17,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.a8319schedule.data.ChaoxingAuth
+import com.example.a8319schedule.ui.components.AppText
 
 private const val LOGIN_URL =
     "https://passport2.chaoxing.com/login?refer=https%3A%2F%2Fi.chaoxing.com"
@@ -86,7 +86,7 @@ fun ChaoxingLoginScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
 
-                Text(
+                AppText(
                     text = "登录学习通",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,

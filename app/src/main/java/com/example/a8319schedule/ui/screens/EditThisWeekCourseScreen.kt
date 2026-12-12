@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,6 +59,9 @@ import com.example.a8319schedule.ui.theme.StudioMuted
 import com.example.a8319schedule.ui.theme.StudioPaper
 import com.example.a8319schedule.viewmodel.CourseViewModel
 import kotlinx.coroutines.launch
+import com.example.a8319schedule.ui.components.AppPageHeader
+import com.example.a8319schedule.ui.components.AppText
+import com.example.a8319schedule.ui.theme.AppMotion
 
 @Composable
 fun EditThisWeekCourseScreen(
@@ -159,53 +161,15 @@ fun EditThisWeekCourseScreen(
         AppBackgroundLayer()
 
         Column(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(start = 20.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "编辑课程",
-                            fontSize = 25.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = StudioInk,
-                            letterSpacing = (-0.3).sp
-                        )
-                        Text(
-                            text = if (isEditingThisWeekOnly) {
-                                "第 $weekNumber 周 · $currentDayName · 仅影响本周"
-                            } else {
-                                "所有周次 · 将同步修改这门课"
-                            },
-                            fontSize = 11.5.sp,
-                            color = StudioMuted,
-                            modifier = Modifier.padding(top = 3.dp)
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.12f))
-                            .border(1.dp, Color.White.copy(alpha = 0.38f), CircleShape)
-                            .clickable { onNavigateBack() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "关闭",
-                            tint = StudioInk,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-            }
+            AppPageHeader(
+                title = "编辑课程",
+                subtitle = if (isEditingThisWeekOnly) {
+                    "第 $weekNumber 周 · $currentDayName · 仅影响本周"
+                } else {
+                    "所有周次 · 将同步修改这门课"
+                },
+                onClose = onNavigateBack
+            )
 
             Box(
                 modifier = Modifier
@@ -268,7 +232,7 @@ fun EditThisWeekCourseScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
+                            AppText(
                                 text = "上课星期",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
@@ -276,7 +240,7 @@ fun EditThisWeekCourseScreen(
                             )
                             Spacer(Modifier.weight(1f))
                             if (isEditingThisWeekOnly) {
-                                Text(
+                                AppText(
                                     text = currentDayName,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -294,7 +258,7 @@ fun EditThisWeekCourseScreen(
                                 labels = weekDayShort
                             )
                         } else {
-                            Text(
+                            AppText(
                                 text = "所有周次模式下每节课保持各自的星期不变",
                                 fontSize = 10.sp,
                                 color = StudioMuted
@@ -338,7 +302,7 @@ fun EditThisWeekCourseScreen(
                                         )
                                 )
                                 Spacer(Modifier.width(6.dp))
-                                Text(
+                                AppText(
                                     text = courseEditorColorHex(selectedColor),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Medium,
@@ -368,14 +332,14 @@ fun EditThisWeekCourseScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
+                            AppText(
                                 text = "自定义调色",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = StudioInk
                             )
                             Spacer(Modifier.weight(1f))
-                            Text(
+                            AppText(
                                 text = "拖动取色",
                                 fontSize = 10.sp,
                                 color = StudioMuted
@@ -467,7 +431,7 @@ fun EditThisWeekCourseScreen(
                             .clickable { onNavigateBack() },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
+                        AppText(
                             text = "取消",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
@@ -497,7 +461,7 @@ fun EditThisWeekCourseScreen(
                             modifier = Modifier.size(17.dp)
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text(
+                        AppText(
                             text = "保存修改",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -517,14 +481,14 @@ fun EditThisWeekCourseScreen(
             overlayColor = MaterialTheme.colorScheme.error.copy(alpha = 0.05f),
             borderColor = StudioInk.copy(alpha = 0.12f)
         ) { closeWith ->
-            Text(
+            AppText(
                 text = "删除课程",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = StudioInk
             )
             Spacer(Modifier.height(8.dp))
-            Text(
+            AppText(
                 text = if (isEditingThisWeekOnly) {
                     "确定要删除「${courseName.text.ifBlank { "该课程" }}」在第 $weekNumber 周的安排吗？此操作不可撤销。"
                 } else {
@@ -606,12 +570,12 @@ private fun EditScopeOption(
 ) {
     val background by animateColorAsState(
         targetValue = if (selected) StudioAccent else Color.Transparent,
-        animationSpec = tween(200),
+        animationSpec = AppMotion.medium(),
         label = "editScopeBackground"
     )
     val foreground by animateColorAsState(
         targetValue = if (selected) Color.White else StudioInkSoft,
-        animationSpec = tween(200),
+        animationSpec = AppMotion.medium(),
         label = "editScopeForeground"
     )
     Box(
@@ -622,7 +586,7 @@ private fun EditScopeOption(
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        AppText(
             text = text,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,

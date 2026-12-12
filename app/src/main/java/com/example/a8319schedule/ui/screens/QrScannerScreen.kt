@@ -19,7 +19,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +39,7 @@ import com.google.zxing.MultiFormatReader
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.common.HybridBinarizer
 import java.util.concurrent.Executors
+import com.example.a8319schedule.ui.components.AppText
 
 /**
  * 扫码页：CameraX 预览 + ZXing 解码。
@@ -144,7 +144,7 @@ fun QrScannerScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            Text(
+            AppText(
                 text = "扫码签到",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
@@ -160,7 +160,7 @@ fun QrScannerScreen(
                 .padding(bottom = 48.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
+            AppText(
                 text = when {
                     !hasPermission && requested -> "需要相机权限才能扫码，请在系统设置中开启"
                     !hasPermission -> "正在请求相机权限…"
@@ -172,7 +172,7 @@ fun QrScannerScreen(
                 modifier = Modifier.padding(horizontal = 32.dp)
             )
             Spacer(modifier = Modifier.height(8.dp))
-            Text(
+            AppText(
                 text = "二维码里的签到场次由服务端生成，需现场扫描",
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.White.copy(alpha = 0.5f),

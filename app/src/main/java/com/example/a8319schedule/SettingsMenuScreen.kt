@@ -33,6 +33,7 @@ import top.yukonga.miuix.kmp.basic.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.a8319schedule.ui.components.AppText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,7 +53,7 @@ fun SettingsMenuScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("设置") },
+                title = { AppText("设置") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回")
@@ -127,13 +128,13 @@ fun SettingsMenuScreen(
                                 .padding(16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text(
+                            AppText(
                                 text = "鸣谢",
                                 fontSize = 14.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                             )
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text(
+                            AppText(
                                 text = acknowledgementName,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
@@ -158,13 +159,13 @@ fun SettingsMenuScreen(
                             .padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(
+                        AppText(
                             text = "特别鸣谢",
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(
+                        AppText(
                             text = veryAcknowledgementName,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
@@ -220,7 +221,7 @@ fun SettingMenuItem(
             Column(
                 modifier = Modifier.weight(1f)
             ) {
-                Text(
+                AppText(
                     text = title,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
@@ -229,7 +230,7 @@ fun SettingMenuItem(
                 
                 Spacer(modifier = Modifier.height(4.dp))
                 
-                Text(
+                AppText(
                     text = description,
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)

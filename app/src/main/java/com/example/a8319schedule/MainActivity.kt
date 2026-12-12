@@ -53,6 +53,8 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a8319schedule.data.ScheduleSettingsManager
 import com.example.a8319schedule.ui.components.AppBackgroundLayer
+import com.example.a8319schedule.ui.components.AppLoadingState
+import com.example.a8319schedule.ui.components.ChaoxingPageTransition
 import com.example.a8319schedule.ui.components.CurrentUpdateAnnouncement
 import com.example.a8319schedule.ui.components.UpdateAnnouncementDialog
 import com.example.a8319schedule.ui.components.UpdateAnnouncementManager
@@ -116,6 +118,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.*
 import top.yukonga.miuix.kmp.utils.*
+import com.example.a8319schedule.ui.components.AppText
+import com.example.a8319schedule.ui.theme.AppMotion
 
 class MainActivity : ComponentActivity() {
 
@@ -258,6 +262,7 @@ fun ScheduleApp() {
     var showChaoxingLogin by remember { mutableStateOf(false) }
     var openWebUrl by remember { mutableStateOf<String?>(null) }
     var openWebTitle by remember { mutableStateOf("") }
+    var webLoading by remember { mutableStateOf(false) }
     var showQrScanner by remember { mutableStateOf(false) }
     var openCourse by remember { mutableStateOf<CxCourseItem?>(null) }
     var openUnit by remember { mutableStateOf<Triple<CxCourseItem, CxCourseDetail, CxKnowledge>?>(null) }
@@ -274,20 +279,28 @@ fun ScheduleApp() {
     // 课程页的来源：true = 从课程列表进，返回时应该回到列表而不是课表
     var courseFromList by remember { mutableStateOf(false) }
     var worksLoading by remember { mutableStateOf(false) }
+    var worksRequestToken by remember { mutableStateOf(0) }
+    var examsLoading by remember { mutableStateOf(false) }
+    var examsRequestToken by remember { mutableStateOf(0) }
+    var materialRequestToken by remember { mutableStateOf(0) }
 
     // 作业汇总：首页入口与通知栏「作业」按钮共用
     val openAllWorksSummary: () -> Unit = {
         if (!worksLoading) {
-            worksLoading = true
             currentTab = 1
             showChaoxingScreen = true
+            worksTitle = "作业"
+            openWorks = emptyList()
+            worksLoading = true
+            val token = ++worksRequestToken
             scope.launch {
                 val list = runCatching {
                     val courses = ChaoxingService.fetchCourses(activity)
                     ChaoxingService.syncAllWorks(courses, "")
                 }.getOrDefault(emptyList())
-                worksTitle = "作业"
-                openWorks = ChaoxingAppWorkParser.sortForDisplay(list)
+                if (token == worksRequestToken && openWorks != null) {
+                    openWorks = ChaoxingAppWorkParser.sortForDisplay(list)
+                }
                 worksLoading = false
             }
         }
@@ -310,11 +323,14 @@ fun ScheduleApp() {
             showCourseHub = false
             materialsLoading = true
             materialStack = emptyList()
+            val token = ++materialRequestToken
             scope.launch {
                 val list = runCatching {
                     ChaoxingService.fetchMaterials(c.courseId, c.clazzId, c.cpi, e)
                 }.getOrDefault(emptyList())
-                materialStack = listOf(MaterialLevel(title = c.name, items = list))
+                if (token == materialRequestToken && materialsLoading) {
+                    materialStack = listOf(MaterialLevel(title = c.name, items = list))
+                }
                 materialsLoading = false
             }
         }
@@ -329,16 +345,12 @@ fun ScheduleApp() {
     // HyperOS 风格的动画规格
     val hyperOSEnterTransition = slideInHorizontally(
         initialOffsetX = { it },
-        animationSpec = tween(300, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))
-    ) + fadeIn(
-        animationSpec = tween(250, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))
+        animationSpec = AppMotion.enter()
     )
     
     val hyperOSExitTransition = slideOutHorizontally(
         targetOffsetX = { it },
-        animationSpec = tween(300, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))
-    ) + fadeOut(
-        animationSpec = tween(250, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))
+        animationSpec = AppMotion.exit()
     )
     
     // 扫码结果：优先当完整 URL 用，其次从内容里提取 enc 拼签到接口
@@ -358,6 +370,7 @@ fun ScheduleApp() {
             Toast.makeText(activity, "已识别签到码，正在打开…", Toast.LENGTH_SHORT).show()
             openWebTitle = "签到"
             openWebUrl = url
+            webLoading = false
         } else {
             Toast.makeText(activity, "未识别的二维码：不是学习通签到码", Toast.LENGTH_SHORT).show()
         }
@@ -461,7 +474,7 @@ fun ScheduleApp() {
         }
     }
     
-    LaunchedEffect(showAddEditScreen, showEditCourseScreen, showImportScreen, showSettingsHub, showAnnouncementHistory, showAppearanceSettings, showSettingsScreen, showWidgetSettings, showNotificationSettings, showExportScreen, showScheduleListScreen, showCourseDetailDialog, showMyScreen, showChaoxingScreen, showAISettingsScreen, showAIChatScreen, showShareCodeScreen, showExamListScreen, showTrainingPlanScreen, showScoreListScreen, showUpdateOtherInfoScreen) {
+    LaunchedEffect(showAddEditScreen, showEditCourseScreen, showImportScreen, showSettingsHub, showAnnouncementHistory, showAppearanceSettings, showSettingsScreen, showWidgetSettings, showNotificationSettings, showExportScreen, showScheduleListScreen, showCourseDetailDialog, showMyScreen, showChaoxingScreen, showAISettingsScreen, showAIChatScreen, showAIVisionImportScreen, showShareCodeScreen, showExamListScreen, showTrainingPlanScreen, showScoreListScreen, showUpdateOtherInfoScreen) {
         backCallback.isEnabled = true
     }
     
@@ -469,7 +482,7 @@ fun ScheduleApp() {
         showImportScreen || showSettingsHub || showAnnouncementHistory || showAppearanceSettings ||
         showSettingsScreen || showWidgetSettings || showNotificationSettings ||
         showExportScreen || showScheduleListScreen || showAISettingsScreen ||
-        showAIChatScreen || showShareCodeScreen || showExamListScreen ||
+        showAIChatScreen || showAIVisionImportScreen || showShareCodeScreen || showExamListScreen ||
         showTrainingPlanScreen || showScoreListScreen || showUpdateOtherInfoScreen ||
         showChaoxingLogin || showQrScanner || openWebUrl != null ||
         openCourse != null || openUnit != null || showCourseHub ||
@@ -491,27 +504,15 @@ fun ScheduleApp() {
         }
         val tabLayerOffset by animateIntAsState(
             targetValue = if (secondaryOverlayOpen) -screenWidthPx else 0,
-            animationSpec = tween(
-                durationMillis = 320,
-                easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-            ),
+            animationSpec = AppMotion.enter(),
             label = "tabLayerPush"
         )
         // 恢复原来的左右切换：旧页左移，新页从右进入；返回时反向
         val scheduleOffsetPx by animateIntAsState(
             targetValue = if (showMyScreen || showChaoxingScreen) -screenWidthPx else 0,
-            animationSpec = tween(
-                durationMillis = 320,
-                easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-            ),
+            animationSpec = AppMotion.enter(),
             label = "scheduleOffset"
         )
-        val scheduleAlpha by animateFloatAsState(
-            targetValue = if (showMyScreen || showChaoxingScreen) 0.7f else 1f,
-            animationSpec = tween(300, easing = FastOutSlowInEasing),
-            label = "scheduleAlpha"
-        )
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -524,7 +525,6 @@ fun ScheduleApp() {
                     modifier = Modifier
                         .fillMaxSize()
                         .offset { IntOffset(scheduleOffsetPx, 0) }
-                        .graphicsLayer { alpha = scheduleAlpha }
                 ) {
                     ScheduleScreen(
                         key = "schedule_screen",
@@ -568,18 +568,22 @@ fun ScheduleApp() {
 
         // 资料列表页（原生，栈式：文件夹逐层下钻，返回逐层退出）
         val level = materialStack.lastOrNull()
-        if (level != null || materialsLoading) {
+        ChaoxingPageTransition(
+            visible = level != null || materialsLoading,
+            zIndex = 9f
+        ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.surface)
-                    .zIndex(9f)
             ) {
                 ChaoxingMaterialScreen(
                     courseName = level?.title ?: (hubCourse?.name ?: "资料"),
                     materials = level?.items ?: emptyList(),
                     isLoading = materialsLoading,
                     onBack = {
+                        materialRequestToken++
+                        materialsLoading = false
                         if (materialStack.size > 1) {
                             materialStack = materialStack.dropLast(1)
                         } else {
@@ -600,27 +604,37 @@ fun ScheduleApp() {
                                     dataId = item.dataId,
                                     dataName = item.name
                                 )
+                                materialsLoading = true
+                                val token = ++materialRequestToken
                                 scope.launch {
                                     val list = ChaoxingService.fetchMaterials(
                                         c.courseId, c.clazzId, c.cpi, e,
                                         dataId = item.dataId, dataName = item.name
                                     )
-                                    materialStack = materialStack.dropLast(1) + MaterialLevel(
-                                        title = item.name,
-                                        items = list,
-                                        dataId = item.dataId,
-                                        dataName = item.name
-                                    )
+                                    if (token == materialRequestToken && materialsLoading) {
+                                        materialStack = materialStack.dropLast(1) + MaterialLevel(
+                                            title = item.name,
+                                            items = list,
+                                            dataId = item.dataId,
+                                            dataName = item.name
+                                        )
+                                    }
+                                    materialsLoading = false
                                 }
                             } else {
-                                // 文件：直接在上层打开预览，资料页与栈都保留，返回即回到当前文件夹
+                                // 文件：先进入预览页，URL 在后台解析
+                                openWebTitle = item.name
+                                openWebUrl = "about:blank"
+                                webLoading = true
+                                unitInjectJs = null
                                 scope.launch {
                                     val preview = ChaoxingService.fetchPreviewUrl(
                                         c.courseId, c.clazzId, c.cpi, item.dataId
                                     ) ?: item.thumbUrl
-                                    openWebTitle = item.name
-                                    openWebUrl = preview
-                                    unitInjectJs = null
+                                    if (webLoading) {
+                                        openWebUrl = preview
+                                        webLoading = false
+                                    }
                                 }
                             }
                         }
@@ -630,12 +644,15 @@ fun ScheduleApp() {
         }
 
         // 课程功能中间页（讨论 / 资料 / 学习记录）
-        if (showCourseHub && hubCourse != null) {
+        ChaoxingPageTransition(
+            visible = showCourseHub && hubCourse != null,
+            zIndex = 9f
+        ) {
+            if (hubCourse != null) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.surface)
-                    .zIndex(9f)
             ) {
                 ChaoxingCourseHubScreen(
                     courseName = hubCourse.name,
@@ -645,21 +662,22 @@ fun ScheduleApp() {
                     onOpenRecords = { /* 待实现 */ }
                 )
             }
+            }
         }
 
         // 考试列表页
         val exams = openExams
         var retainedExams by remember { mutableStateOf<List<CxExamItem>?>(null) }
-        LaunchedEffect(exams) { if (exams != null) retainedExams = exams }
+        LaunchedEffect(exams) { if (!exams.isNullOrEmpty()) retainedExams = exams }
         val examsData = exams ?: retainedExams
         AnimatedVisibility(
             visible = exams != null,
             enter = slideInHorizontally(
-                animationSpec = tween(320, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))
-            ) { it } + fadeIn(tween(240)),
+                animationSpec = AppMotion.enter()
+            ) { it },
             exit = slideOutHorizontally(
-                animationSpec = tween(280, easing = CubicBezierEasing(0.4f, 0f, 1f, 1f))
-            ) { it } + fadeOut(tween(200)),
+                animationSpec = AppMotion.exit()
+            ) { it },
             modifier = Modifier.zIndex(9f)
         ) {
         if (examsData != null) {
@@ -669,11 +687,17 @@ fun ScheduleApp() {
             ) {
                 ChaoxingExamScreen(
                     exams = examsData,
-                    onBack = { openExams = null },
+                    isLoading = examsLoading,
+                    onBack = {
+                        examsRequestToken++
+                        examsLoading = false
+                        openExams = null
+                    },
                     onOpenItem = { item ->
                         if (item.url.isNotBlank()) {
                             openWebTitle = item.name
                             openWebUrl = item.url
+                            webLoading = false
                             unitInjectJs = null
                         }
                     }
@@ -690,11 +714,11 @@ fun ScheduleApp() {
         AnimatedVisibility(
             visible = showCourseList,
             enter = slideInHorizontally(
-                animationSpec = tween(320, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))
-            ) { it } + fadeIn(tween(240)),
+                animationSpec = AppMotion.enter()
+            ) { it },
             exit = slideOutHorizontally(
-                animationSpec = tween(280, easing = CubicBezierEasing(0.4f, 0f, 1f, 1f))
-            ) { it } + fadeOut(tween(200)),
+                animationSpec = AppMotion.exit()
+            ) { it },
             modifier = Modifier.zIndex(9f)
         ) {
         if (coursesData != null) {
@@ -721,16 +745,16 @@ fun ScheduleApp() {
         var retainedWorks by remember {
             mutableStateOf<List<Pair<String, CxWorkItem>>?>(null)
         }
-        LaunchedEffect(works) { if (works != null) retainedWorks = works }
+        LaunchedEffect(works) { if (!works.isNullOrEmpty()) retainedWorks = works }
         val worksData = works ?: retainedWorks
         AnimatedVisibility(
             visible = works != null,
             enter = slideInHorizontally(
-                animationSpec = tween(320, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))
-            ) { it } + fadeIn(tween(240)),
+                animationSpec = AppMotion.enter()
+            ) { it },
             exit = slideOutHorizontally(
-                animationSpec = tween(280, easing = CubicBezierEasing(0.4f, 0f, 1f, 1f))
-            ) { it } + fadeOut(tween(200)),
+                animationSpec = AppMotion.exit()
+            ) { it },
             modifier = Modifier.zIndex(9f)
         ) {
         if (worksData != null) {
@@ -741,11 +765,17 @@ fun ScheduleApp() {
                 ChaoxingWorkScreen(
                     title = worksTitle,
                     works = worksData,
-                    onBack = { openWorks = null },
+                    isLoading = worksLoading,
+                    onBack = {
+                        worksRequestToken++
+                        worksLoading = false
+                        openWorks = null
+                    },
                     onOpenItem = { _, item ->
                         if (item.url.isNotBlank()) {
                             openWebTitle = item.name
                             openWebUrl = item.url
+                            webLoading = false
                             // task-work 的「开始答题」走原生桥，覆盖成直接跳 doHomeWork
                             unitInjectJs = """
                                 (function() {
@@ -781,13 +811,13 @@ fun ScheduleApp() {
 
         // 任务点中间页：一节有多个任务点时先选择
         val unit = openUnit
-        if (unit != null) {
+        ChaoxingPageTransition(visible = unit != null, zIndex = 8f) {
+            if (unit != null) {
             val (c, detail, knowledge) = unit
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.surface)
-                    .zIndex(8f)
             ) {
                 ChaoxingUnitScreen(
                     course = c,
@@ -802,6 +832,7 @@ fun ScheduleApp() {
                         // 统一路由：按任务点类型分发到不同的内容页
                         val isQuiz = job.title.contains("测验") || job.title.contains("作业")
                         val isVideo = job.title.contains("视频")
+                        webLoading = false
 
                         if (isVideo) {
                             // 视频走知识点的纯净内容页，没有侧栏和章节树
@@ -847,16 +878,17 @@ fun ScheduleApp() {
                     }
                 )
             }
+            }
         }
 
         // 原生课程详情页（解析章节树后自绘，桌面 UA 的浏览页再叠加在上层用于学习）
         val currentCourse = openCourse
-        if (currentCourse != null) {
+        ChaoxingPageTransition(visible = currentCourse != null, zIndex = 7f) {
+            if (currentCourse != null) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.surface)
-                    .zIndex(7f)
             ) {
                 ChaoxingCourseScreen(
                     course = currentCourse,
@@ -869,12 +901,16 @@ fun ScheduleApp() {
                     onOpenWorks = {
                         if (!worksLoading) {
                             worksLoading = true
+                            worksTitle = currentCourse.name
+                            openWorks = emptyList()
+                            val token = ++worksRequestToken
                             scope.launch {
                                 val list = runCatching {
                                     ChaoxingService.syncAllWorks(listOf(currentCourse), "")
                                 }.getOrDefault(emptyList())
-                                worksTitle = currentCourse.name
-                                openWorks = ChaoxingAppWorkParser.sortForDisplay(list)
+                                if (token == worksRequestToken && openWorks != null) {
+                                    openWorks = ChaoxingAppWorkParser.sortForDisplay(list)
+                                }
                                 worksLoading = false
                             }
                         }
@@ -890,18 +926,19 @@ fun ScheduleApp() {
                     }
                 )
             }
+            }
         }
 
         // 学习通通用浏览页（课程/作业/资料等官方页面）
         // zIndex 12：必须高于资料页(9f)，这样预览是"盖在上面"，
         // 返回时资料页和文件夹栈都原样保留
         val currentUrl = openWebUrl
-        if (currentUrl != null) {
+        ChaoxingPageTransition(visible = currentUrl != null, zIndex = 12f) {
+            if (currentUrl != null) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.surface)
-                    .zIndex(12f)
             ) {
                 ChaoxingWebScreen(
                     url = currentUrl,
@@ -909,9 +946,14 @@ fun ScheduleApp() {
                     onBack = {
                         openWebUrl = null
                         unitInjectJs = null
+                        webLoading = false
                     },
                     injectJs = unitInjectJs
                 )
+                if (webLoading) {
+                    AppLoadingState("正在打开…")
+                }
+            }
             }
         }
 
@@ -920,12 +962,12 @@ fun ScheduleApp() {
             visible = showChaoxingLogin,
             enter = slideInHorizontally(
                 initialOffsetX = { it },
-                animationSpec = tween(300, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))
-            ) + fadeIn(animationSpec = tween(200)),
+                animationSpec = AppMotion.enter()
+            ),
             exit = slideOutHorizontally(
                 targetOffsetX = { it },
-                animationSpec = tween(280, easing = CubicBezierEasing(0.4f, 0f, 1f, 1f))
-            ) + fadeOut(animationSpec = tween(200)),
+                animationSpec = AppMotion.exit()
+            ),
             modifier = Modifier.zIndex(6f)
         ) {
             Box(
@@ -949,11 +991,11 @@ fun ScheduleApp() {
         AnimatedVisibility(
             visible = showChaoxingScreen,
             enter = slideInHorizontally(
-                tween(320, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))
-            ) { if (tabTransitionForward) it else -it } + fadeIn(tween(240)),
+                AppMotion.enter()
+            ) { if (tabTransitionForward) it else -it },
             exit = slideOutHorizontally(
-                tween(280, easing = CubicBezierEasing(0.4f, 0f, 1f, 1f))
-            ) { if (tabTransitionForward) -it else it } + fadeOut(tween(200)),
+                AppMotion.enter()
+            ) { if (tabTransitionForward) -it else it },
             modifier = Modifier.zIndex(4f)
         ) {
             Box(
@@ -1011,9 +1053,19 @@ fun ScheduleApp() {
                             },
                             onOpenExams = {
                                 if (openExams == null) {
+                                    openExams = emptyList()
+                                    examsLoading = true
+                                    val token = ++examsRequestToken
                                     scope.launch {
-                                        openExams = ChaoxingExamParser
-                                            .sortForDisplay(ChaoxingService.fetchExams())
+                                        val list = runCatching {
+                                            ChaoxingExamParser.sortForDisplay(
+                                                ChaoxingService.fetchExams()
+                                            )
+                                        }.getOrDefault(emptyList())
+                                        if (token == examsRequestToken && openExams != null) {
+                                            openExams = list
+                                        }
+                                        examsLoading = false
                                     }
                                 }
                             },
@@ -1028,11 +1080,11 @@ fun ScheduleApp() {
         AnimatedVisibility(
             visible = showMyScreen,
             enter = slideInHorizontally(
-                tween(320, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))
-            ) { it } + fadeIn(tween(240)),
+                AppMotion.enter()
+            ) { if (tabTransitionForward) it else -it },
             exit = slideOutHorizontally(
-                tween(280, easing = CubicBezierEasing(0.4f, 0f, 1f, 1f))
-            ) { it } + fadeOut(tween(200)),
+                AppMotion.enter()
+            ) { if (tabTransitionForward) -it else it },
             modifier = Modifier.zIndex(4f)
         ) {
             Box(
@@ -1131,12 +1183,12 @@ fun ScheduleApp() {
             visible = showAddEditScreen,
             enter = slideInHorizontally(
                 initialOffsetX = { it },
-                animationSpec = tween(400, easing = CubicBezierEasing(0.15f, 0.1f, 0.25f, 1f))
-            ) + fadeIn(animationSpec = tween(300)),
+                animationSpec = AppMotion.enter()
+            ),
             exit = slideOutHorizontally(
                 targetOffsetX = { it },
-                animationSpec = tween(350, easing = CubicBezierEasing(0.4f, 0f, 1f, 1f))
-            ) + fadeOut(animationSpec = tween(250)),
+                animationSpec = AppMotion.exit()
+            ),
             modifier = Modifier.zIndex(5f)
         ) {
             Box(
@@ -1165,14 +1217,8 @@ fun ScheduleApp() {
         // 编辑本周课程
         AnimatedVisibility(
             visible = showEditCourseScreen,
-            enter = fadeIn(animationSpec = tween(300)) + scaleIn(
-                initialScale = 0.85f,
-                animationSpec = tween(350, easing = CubicBezierEasing(0.15f, 0.1f, 0.25f, 1f))
-            ),
-            exit = fadeOut(animationSpec = tween(250)) + scaleOut(
-                targetScale = 0.9f,
-                animationSpec = tween(300, easing = CubicBezierEasing(0.4f, 0f, 1f, 1f))
-            ),
+            enter = hyperOSEnterTransition,
+            exit = hyperOSExitTransition,
             modifier = Modifier.zIndex(5f)
         ) {
             Box(
@@ -1228,10 +1274,7 @@ fun ScheduleApp() {
             showAnnouncementHistory
         val settingsHubOffset by animateIntAsState(
             targetValue = if (settingsChildOpen) -screenWidthPx else 0,
-            animationSpec = tween(
-                durationMillis = 320,
-                easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-            ),
+            animationSpec = AppMotion.enter(),
             label = "settingsHubPush"
         )
         AnimatedVisibility(
@@ -1471,6 +1514,10 @@ fun ScheduleApp() {
                 AIVisionImportScreen(
                     onNavigateBack = {
                         showAIVisionImportScreen = false
+                    },
+                    onNavigateToSettings = {
+                        showAIVisionImportScreen = false
+                        showAISettingsScreen = true
                     }
                 )
             }
@@ -1655,7 +1702,7 @@ fun HyperOSNavigationBar(
         animationSpec = if (dragging) {
             snap()
         } else {
-            spring(dampingRatio = 0.78f, stiffness = 380f)
+            AppMotion.selectSpring
         },
         label = "liquidIndicator"
     )
@@ -1666,7 +1713,7 @@ fun HyperOSNavigationBar(
 
     val stretch by animateFloatAsState(
         targetValue = if (dragging) 1.10f else 1f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+        animationSpec = AppMotion.stretchSpring,
         label = "dropletStretch"
     )
     var rowOrigin by remember { mutableStateOf(Offset.Zero) }
@@ -1770,7 +1817,7 @@ fun HyperOSNavigationBar(
                         modifier = Modifier.size(22.dp)
                     )
                     Spacer(Modifier.height(3.dp))
-                    Text(
+                    AppText(
                         text = label,
                         fontSize = 11.sp,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,

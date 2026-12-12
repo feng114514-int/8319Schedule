@@ -1,6 +1,5 @@
 package com.example.a8319schedule.ui.components
 
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +35,7 @@ import top.yukonga.miuix.kmp.basic.*
  */
 import com.example.a8319schedule.ui.theme.AppThemeManager
 import com.example.a8319schedule.ui.theme.StudioCard
+import com.example.a8319schedule.ui.components.AppText
 
 @Composable
 fun HyperOSDialogCard(
@@ -79,14 +79,6 @@ fun HyperOSDialogButton(
             content = content
         )
     }
-}
-
-/**
- * HyperOS 风格弹窗缓动曲线
- */
-object HyperOSEasing {
-    val DialogEnter = CubicBezierEasing(0.15f, 0.1f, 0.25f, 1f)
-    val DialogExit = CubicBezierEasing(0.4f, 0f, 1f, 1f)
 }
 
 /**
@@ -137,7 +129,7 @@ fun HyperOSAlertDialog(
                 Column(
                     modifier = Modifier.padding(20.dp)
                 ) {
-                    Text(
+                    AppText(
                         text = title,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -161,7 +153,7 @@ fun HyperOSAlertDialog(
                                     disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                                 )
                             ) {
-                                Text(dismissText)
+                                AppText(dismissText)
                             }
                         }
                         HyperOSDialogButton(
@@ -174,7 +166,7 @@ fun HyperOSAlertDialog(
                                 disabledContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f)
                             )
                         ) {
-                            Text(confirmText)
+                            AppText(confirmText)
                         }
                     }
                 }

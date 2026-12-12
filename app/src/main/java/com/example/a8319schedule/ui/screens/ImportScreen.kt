@@ -54,6 +54,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.*
+import com.example.a8319schedule.ui.components.AppText
+import com.example.a8319schedule.ui.components.LocalAdaptiveTextEnabled
+import com.example.a8319schedule.ui.components.rememberAdaptiveTextTransition
+import com.example.a8319schedule.ui.theme.AppMotion
 
 private enum class ImportPage { ROOT, SCHOOL, WEBVIEW, SETTINGS }
 
@@ -151,17 +155,17 @@ fun ImportScreen(
         )
     }
 
+    val pageTransitioning = rememberAdaptiveTextTransition(page, 360)
+    CompositionLocalProvider(
+        LocalAdaptiveTextEnabled provides !pageTransitioning
+    ) {
     AnimatedContent(
         targetState = page,
         transitionSpec = {
             if (targetState.ordinal > initialState.ordinal) {
-                // 进入下一级：新页面从右滑入，父页面原地淡出，不做同级左移
-                (slideInHorizontally(tween(320)) { it } + fadeIn(tween(220))) togetherWith
-                    fadeOut(tween(160))
+                slideInHorizontally(AppMotion.enter()) { it } togetherWith ExitTransition.None
             } else {
-                // 返回上一级：当前页向右滑出，父页面原地淡入
-                fadeIn(tween(200)) togetherWith
-                    (slideOutHorizontally(tween(300)) { it } + fadeOut(tween(180)))
+                EnterTransition.None togetherWith slideOutHorizontally(AppMotion.exit()) { it }
             }
         },
         label = "importPage"
@@ -193,7 +197,7 @@ fun ImportScreen(
                     ) {
                         CircularProgressIndicator()
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text("正在解析课表...", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        AppText("正在解析课表...", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             } else {
@@ -219,14 +223,14 @@ fun ImportScreen(
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(
+                                AppText(
                                     "导入说明",
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text(
+                            AppText(
                                 "支持从教务系统导出的课表HTML文件导入，或直接登录教务系统在线导入。",
                                 fontSize = 14.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -236,7 +240,7 @@ fun ImportScreen(
                     
                     Spacer(modifier = Modifier.height(24.dp))
                     
-                    Text(
+                    AppText(
                         "选择导入方式",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
@@ -274,7 +278,7 @@ fun ImportScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
+                            AppText(
                                 "使用步骤",
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -286,7 +290,7 @@ fun ImportScreen(
                             StepItem("3", "登录教务系统并进入\"学期理论课表\"页面")
                             StepItem("4", "点击右上角导入按钮(✓)直接导入课表")
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text(
+                            AppText(
                                 "或使用传统方式：",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
@@ -300,7 +304,7 @@ fun ImportScreen(
                     
                     Spacer(modifier = Modifier.height(16.dp))
                     
-                    Text(
+                    AppText(
                         "支持的教务系统：江西理工大学",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
@@ -408,6 +412,7 @@ fun ImportScreen(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -423,7 +428,7 @@ fun HyperOSScreenTopBar(
             .padding(horizontal = 8.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        AppText(
             text = title,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
@@ -474,12 +479,12 @@ private fun ImportMethodCard(
             Spacer(modifier = Modifier.width(16.dp))
             
             Column {
-                Text(
+                AppText(
                     title,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold
                 )
-                Text(
+                AppText(
                     description,
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -512,7 +517,7 @@ private fun StepItem(number: String, text: String) {
                 .background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center
         ) {
-            Text(
+            AppText(
                 number,
                 fontSize = 12.sp,
                 color = Color.White,
@@ -520,7 +525,7 @@ private fun StepItem(number: String, text: String) {
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
-        Text(
+        AppText(
             text,
             fontSize = 14.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -545,20 +550,20 @@ private fun ImportResultDialog(
             )
         },
         title = {
-            Text(
+            AppText(
                 if (result.success) "解析成功" else "解析失败",
                 textAlign = TextAlign.Center
             )
         },
         text = {
             Column {
-                Text(result.message)
+                AppText(result.message)
                 
                 if (result.success && result.courses.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(16.dp))
                     
                     if (result.semesterInfo.isNotEmpty()) {
-                        Text(
+                        AppText(
                             "学期：${result.semesterInfo}",
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -566,7 +571,7 @@ private fun ImportResultDialog(
                         Spacer(modifier = Modifier.height(8.dp))
                     }
                     
-                    Text(
+                    AppText(
                         "课程列表：",
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp
@@ -574,14 +579,14 @@ private fun ImportResultDialog(
                     Spacer(modifier = Modifier.height(8.dp))
                     
                     result.courses.take(5).forEach { course ->
-                        Text(
+                        AppText(
                             "• ${course.name} (${course.teacher})",
                             fontSize = 13.sp
                         )
                     }
                     
                     if (result.courses.size > 5) {
-                        Text(
+                        AppText(
                             "...还有 ${result.courses.size - 5} 门课程",
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -592,12 +597,12 @@ private fun ImportResultDialog(
         },
         confirmButton = {
             Button(onClick = onConfirm, enabled = result.success) {
-                Text(if (result.success) "确认导入" else "关闭")
+                AppText(if (result.success) "确认导入" else "关闭")
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("取消")
+                AppText("取消")
             }
         }
     )

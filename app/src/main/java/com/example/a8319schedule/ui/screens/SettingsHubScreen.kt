@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,6 +60,7 @@ import com.example.a8319schedule.ui.theme.StudioPaper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.example.a8319schedule.ui.components.AppText
 
 /**
  * 设置中枢：把课表、小部件、通知、AI 等设置入口收在一页，
@@ -210,13 +210,13 @@ private fun SettingRow(
         )
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(
+            AppText(
                 text = title,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
                 color = StudioInk
             )
-            Text(
+            AppText(
                 text = description,
                 fontSize = 11.sp,
                 color = StudioMuted,

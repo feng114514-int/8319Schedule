@@ -32,7 +32,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +53,7 @@ import com.example.a8319schedule.data.CxCourseItem
 import com.example.a8319schedule.data.CxKnowledge
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.basic.CardDefaults
+import com.example.a8319schedule.ui.components.AppText
 
 /**
  * 原生课程详情页。
@@ -216,7 +216,7 @@ fun ChaoxingCourseScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 
-                    Text(
+                    AppText(
                         text = course.name,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
@@ -245,7 +245,7 @@ fun ChaoxingCourseScreen(
                             )
                         }
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(
+                        AppText(
                             text = "作业",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurface
@@ -266,7 +266,7 @@ fun ChaoxingCourseScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(
+                        AppText(
                             text = "资料",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurface
@@ -378,7 +378,7 @@ private fun CourseContent(
         }
 
         item {
-            Text(
+            AppText(
                 text = "任务点进度以学习通服务端为准：视频、测验等内容需在对应内容页内完成并达到平台要求，进度才会更新。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
@@ -412,14 +412,14 @@ private fun ProgressCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    AppText(
                         text = "已完成章节",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(
+                    AppText(
                         text = "$finishedChapters / ${detail.chapters.size}",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
@@ -427,13 +427,13 @@ private fun ProgressCard(
                     )
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(
+                    AppText(
                         text = "${detail.chapters.size} 章 · ${detail.pointCount} 个知识点",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(2.dp))
-                    Text(
+                    AppText(
                         text = "剩余 ${detail.unfinished} 个任务点",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
@@ -485,7 +485,7 @@ private fun ChapterHeader(
                 .background(primaryColor.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center
         ) {
-            Text(
+            AppText(
                 text = chapter.num.ifBlank { "${index + 1}" },
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -496,7 +496,7 @@ private fun ChapterHeader(
 
         Spacer(modifier = Modifier.width(10.dp))
 
-        Text(
+        AppText(
             text = chapter.title,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
@@ -506,7 +506,7 @@ private fun ChapterHeader(
             modifier = Modifier.weight(1f)
         )
 
-        Text(
+        AppText(
             text = if (chapter.unfinished == 0) "已完成" else "剩 ${chapter.unfinished}",
             style = MaterialTheme.typography.labelSmall,
             color = if (chapter.unfinished == 0) Color(0xFF4CAF50)
@@ -539,7 +539,7 @@ private fun KnowledgeRow(
             .padding(start = 34.dp, end = 8.dp, top = 9.dp, bottom = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        AppText(
             text = knowledge.num,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
@@ -547,7 +547,7 @@ private fun KnowledgeRow(
             modifier = Modifier.width(34.dp)
         )
 
-        Text(
+        AppText(
             text = knowledge.title,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
@@ -581,7 +581,7 @@ private fun KnowledgeRow(
                     .background(Color(0xFFFF9500).copy(alpha = 0.18f)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
+                AppText(
                     text = if (knowledge.unfinished > 9) "9+" else "${knowledge.unfinished}",
                     style = MaterialTheme.typography.labelSmall,
                     color = Color(0xFFFF9500),
@@ -604,7 +604,7 @@ private fun LoadingState() {
                 strokeWidth = 2.dp
             )
             Spacer(modifier = Modifier.height(10.dp))
-            Text(
+            AppText(
                 text = "正在读取课程结构…",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -620,13 +620,13 @@ private fun ErrorState(message: String, onRetry: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
+            AppText(
                 text = message,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(12.dp))
-            Text(
+            AppText(
                 text = "重试",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
@@ -664,21 +664,21 @@ private fun GeneralCourseNotice(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(
+        AppText(
             text = "通识课程",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.height(10.dp))
-        Text(
+        AppText(
             text = "此类课程挂在学习通通识课平台，\n报名与学习都需要官方 App，\n网页侧无法进入。",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(16.dp))
-        Text(
+        AppText(
             text = "作业与资料仍可在本应用中查看",
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.Medium,
@@ -691,7 +691,7 @@ private fun GeneralCourseNotice(
             colors = CardDefaults.defaultColors()
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
-                Text(
+                AppText(
                     text = "查看该课程作业",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
@@ -707,7 +707,7 @@ private fun GeneralCourseNotice(
                     modifier = Modifier.padding(horizontal = 12.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.12f)
                 )
-                Text(
+                AppText(
                     text = "查看该课程资料",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
@@ -739,7 +739,7 @@ private fun CourseHeadCard(
         colors = CardDefaults.defaultColors()
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
-            Text(
+            AppText(
                 text = courseName,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
@@ -749,7 +749,7 @@ private fun CourseHeadCard(
             )
             if (teacher.isNotBlank()) {
                 Spacer(modifier = Modifier.height(3.dp))
-                Text(
+                AppText(
                     text = teacher,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -767,7 +767,7 @@ private fun CourseHeadCard(
 
 @Composable
 private fun HeadAction(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Text(
+    AppText(
         text = text,
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Medium,
@@ -802,7 +802,7 @@ private fun CourseLoadingScaffold(
                 color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text(
+            AppText(
                 text = "正在加载任务点…",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant

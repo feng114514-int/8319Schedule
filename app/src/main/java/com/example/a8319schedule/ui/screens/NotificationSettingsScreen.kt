@@ -48,6 +48,7 @@ import com.example.a8319schedule.viewmodel.CourseViewModel
 import top.yukonga.miuix.kmp.basic.*
 import kotlinx.coroutines.launch
 import java.io.File
+import com.example.a8319schedule.ui.components.AppText
 
 @Composable
 fun NotificationSettingsScreen(
@@ -199,19 +200,19 @@ fun NotificationSettingsScreen(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(
+                                AppText(
                                     text = "通知权限未开启",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.error
                                 )
-                                Text(
+                                AppText(
                                     text = "需要通知权限才能发送课程提醒",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onErrorContainer
                                 )
                             }
-                            Text(
+                            AppText(
                                 text = "开启",
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.clickable {
@@ -244,19 +245,19 @@ fun NotificationSettingsScreen(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(
+                                AppText(
                                     text = "精确闹钟权限未开启",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.secondary
                                 )
-                                Text(
+                                AppText(
                                     text = "需要精确闹钟权限才能准时提醒",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
                             }
-                            Text(
+                            AppText(
                                 text = "开启",
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.clickable {
@@ -300,19 +301,19 @@ fun NotificationSettingsScreen(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(
+                                AppText(
                                     text = "未关闭电池优化",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.error
                                 )
-                                Text(
+                                AppText(
                                     text = "省电策略可能杀后台导致通知失效",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onErrorContainer
                                 )
                             }
-                            Text(
+                            AppText(
                                 text = "关闭",
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.clickable {
@@ -415,26 +416,26 @@ fun NotificationSettingsScreen(
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
+                            AppText(
                                 text = if (autostartConfirmed) "自启动 已开启" else "允许自启动",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (autostartConfirmed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
                             )
-                            Text(
+                            AppText(
                                 text = "被杀后台后能自动恢复通知",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                         }
-                        Text(
+                        AppText(
                             text = "去设置",
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.clickable { openAutostartSettings() }
                         )
                         if (!autostartConfirmed) {
                             Spacer(modifier = Modifier.width(16.dp))
-                            Text(
+                            AppText(
                                 text = "我已开启",
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold,
@@ -449,7 +450,7 @@ fun NotificationSettingsScreen(
                 }
 
                 // ===== 上课提醒 =====
-                Text(
+                AppText(
                     text = "上课提醒",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
@@ -482,12 +483,12 @@ fun NotificationSettingsScreen(
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(
+                                AppText(
                                     text = "上课提醒",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
-                                Text(
+                                AppText(
                                     text = "课程开始前发送通知提醒",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -513,7 +514,7 @@ fun NotificationSettingsScreen(
                                     .padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
+                                AppText(
                                     text = "提前提醒时间",
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.weight(1f)
@@ -522,7 +523,7 @@ fun NotificationSettingsScreen(
                                     modifier = Modifier.clickable { showReminderPicker = true },
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
+                                    AppText(
                                         text = reminderLabels[reminderOptions.indexOf(settings.reminderMinutesBefore).coerceAtLeast(0)],
                                         color = MaterialTheme.colorScheme.primary
                                     )
@@ -538,7 +539,7 @@ fun NotificationSettingsScreen(
                 }
 
                 // ===== 每日课表摘要 =====
-                Text(
+                AppText(
                     text = "每日课表摘要",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
@@ -571,12 +572,12 @@ fun NotificationSettingsScreen(
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(
+                                AppText(
                                     text = "每日课表摘要",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
-                                Text(
+                                AppText(
                                     text = "每天早上推送今日课程概览",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -602,7 +603,7 @@ fun NotificationSettingsScreen(
                                     .padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
+                                AppText(
                                     text = "推送时间",
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.weight(1f)
@@ -618,7 +619,7 @@ fun NotificationSettingsScreen(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
+                                    AppText(
                                         text = "${settings.dailySummaryHour}:${settings.dailySummaryMinute.toString().padStart(2, '0')}",
                                         color = MaterialTheme.colorScheme.primary
                                     )
@@ -629,7 +630,7 @@ fun NotificationSettingsScreen(
                 }
 
                 // ===== 上课实时通知 =====
-                Text(
+                AppText(
                     text = "上课实时通知",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
@@ -660,12 +661,12 @@ fun NotificationSettingsScreen(
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
+                            AppText(
                                 text = "上课实时通知",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
-                            Text(
+                            AppText(
                                 text = "上课期间在通知栏顶部、锁屏与状态栏胶囊中显示进度和倒计时（Android 16+）",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -710,18 +711,18 @@ fun NotificationSettingsScreen(
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
+                            AppText(
                                 text = "添加到系统日程",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
-                            Text(
+                            AppText(
                                 text = "导入手机日历，可选择提醒时间",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Text(
+                        AppText(
                             text = if (isImporting) "生成中…" else "添加",
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold,
@@ -751,7 +752,7 @@ fun NotificationSettingsScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(
+                            AppText(
                                 text = "温馨提示",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Medium,
@@ -759,7 +760,7 @@ fun NotificationSettingsScreen(
                             )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(
+                        AppText(
                             text = "• 开机后闹钟会自动重新注册\n• 切换课表后请重新进入本页面以更新闹钟\n• MIUI 用户还需在系统设置中允许「后台弹出界面」\n• 如果通知仍然不准时，请将应用加锁（最近任务栏下拉锁定）\n建议直接使用导入日历功能，通知功能仅具可玩性",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -796,7 +797,7 @@ fun NotificationSettingsScreen(
                             .padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
+                        AppText(
                             text = reminderLabels[index],
                             modifier = Modifier.weight(1f)
                         )
@@ -837,7 +838,7 @@ fun NotificationSettingsScreen(
                             .padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
+                        AppText(
                             text = icsReminderLabels[index],
                             modifier = Modifier.weight(1f)
                         )
@@ -889,7 +890,7 @@ fun NotificationSettingsScreen(
                         singleLine = true,
                         cornerRadius = 8.dp
                     )
-                    Text(":", modifier = Modifier.padding(horizontal = 8.dp))
+                    AppText(":", modifier = Modifier.padding(horizontal = 8.dp))
                     TextField(
                         value = pickerMinute,
                         onValueChange = {

@@ -13,7 +13,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.a8319schedule.data.CxWorkItem
 import top.yukonga.miuix.kmp.basic.CardDefaults
+import com.example.a8319schedule.ui.components.AppLoadingState
+import com.example.a8319schedule.ui.components.AppText
 
 /**
  * 原生作业列表页。
@@ -35,12 +36,19 @@ fun ChaoxingWorkScreen(
     title: String,
     works: List<Pair<String, CxWorkItem>>,
     onBack: () -> Unit,
-    onOpenItem: (String, CxWorkItem) -> Unit
+    onOpenItem: (String, CxWorkItem) -> Unit,
+    isLoading: Boolean = false
 ) {
+    BackHandler(enabled = true) { onBack() }
+
+    if (isLoading && works.isEmpty()) {
+        AppLoadingState("正在加载作业…")
+        return
+    }
+
     val done = works.count { it.second.finished }
     val total = works.size
     val pending = works.count { !it.second.finished }
-    BackHandler(enabled = true) { onBack() }
 
     Column(
         modifier = Modifier
@@ -67,13 +75,13 @@ fun ChaoxingWorkScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
+                            AppText(
                                 text = "已完成",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text(
+                            AppText(
                                 text = "$done / $total",
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
@@ -87,7 +95,7 @@ fun ChaoxingWorkScreen(
                                     .background(Color(0xFFFF9500).copy(alpha = 0.16f))
                                     .padding(horizontal = 12.dp, vertical = 6.dp)
                             ) {
-                                Text(
+                                AppText(
                                     text = "$pending 个待交",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = Color(0xFFE07B00),
@@ -124,7 +132,7 @@ private fun WorkRow(courseName: String, item: CxWorkItem, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                AppText(
                     text = item.name,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
@@ -132,7 +140,7 @@ private fun WorkRow(courseName: String, item: CxWorkItem, onClick: () -> Unit) {
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
+                AppText(
                     text = courseName,
                     style = MaterialTheme.typography.labelSmall,
                     fontSize = 10.sp,
@@ -149,7 +157,7 @@ private fun WorkRow(courseName: String, item: CxWorkItem, onClick: () -> Unit) {
                             )
                             .padding(horizontal = 7.dp, vertical = 2.dp)
                     ) {
-                        Text(
+                        AppText(
                             text = item.status.ifBlank { if (item.finished) "已完成" else "未交" },
                             style = MaterialTheme.typography.labelSmall,
                             fontSize = 10.sp,
@@ -158,7 +166,7 @@ private fun WorkRow(courseName: String, item: CxWorkItem, onClick: () -> Unit) {
                     }
                     if (item.remaining.isNotBlank()) {
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(
+                        AppText(
                             text = item.remaining,
                             style = MaterialTheme.typography.labelSmall,
                             fontSize = 10.sp,

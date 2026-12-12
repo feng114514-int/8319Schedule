@@ -13,7 +13,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -26,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.a8319schedule.data.CxExamItem
 import top.yukonga.miuix.kmp.basic.CardDefaults
+import com.example.a8319schedule.ui.components.AppLoadingState
+import com.example.a8319schedule.ui.components.AppText
 
 /**
  * 考试列表页。
@@ -35,9 +36,15 @@ import top.yukonga.miuix.kmp.basic.CardDefaults
 fun ChaoxingExamScreen(
     exams: List<CxExamItem>,
     onBack: () -> Unit,
-    onOpenItem: (CxExamItem) -> Unit
+    onOpenItem: (CxExamItem) -> Unit,
+    isLoading: Boolean = false
 ) {
     BackHandler(enabled = true) { onBack() }
+
+    if (isLoading && exams.isEmpty()) {
+        AppLoadingState("正在加载考试…")
+        return
+    }
 
     // 待考 = 未交 且 还没到截止时间。已过截止的属于"已错过"，不算待考。
     val nowText = remember {
@@ -76,13 +83,13 @@ fun ChaoxingExamScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
+                            AppText(
                                 text = "已出成绩",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text(
+                            AppText(
                                 text = "$graded / ${exams.size}",
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
@@ -96,7 +103,7 @@ fun ChaoxingExamScreen(
                                     .background(Color(0xFF2196F3).copy(alpha = 0.16f))
                                     .padding(horizontal = 12.dp, vertical = 6.dp)
                             ) {
-                                Text(
+                                AppText(
                                     text = "$pending 场待考",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = Color(0xFF1565C0),
@@ -132,7 +139,7 @@ private fun ExamRow(item: CxExamItem, nowText: String, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                AppText(
                     text = item.name,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
@@ -141,7 +148,7 @@ private fun ExamRow(item: CxExamItem, nowText: String, onClick: () -> Unit) {
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(6.dp))
-                Text(
+                AppText(
                     text = if (item.endTime.isBlank()) item.timeText
                     else "${item.startTime}  至  ${item.endTime}",
                     style = MaterialTheme.typography.labelSmall,
@@ -159,7 +166,7 @@ private fun ExamRow(item: CxExamItem, nowText: String, onClick: () -> Unit) {
                             )
                             .padding(horizontal = 7.dp, vertical = 2.dp)
                     ) {
-                        Text(
+                        AppText(
                             text = when {
                                 item.graded -> "已出分"
                                 item.statusText.contains("未交") && item.endTime.isNotBlank() &&
@@ -178,7 +185,7 @@ private fun ExamRow(item: CxExamItem, nowText: String, onClick: () -> Unit) {
                     }
                     if (item.score.isNotBlank()) {
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(
+                        AppText(
                             text = "${item.score} 分",
                             style = MaterialTheme.typography.labelSmall,
                             fontSize = 10.sp,

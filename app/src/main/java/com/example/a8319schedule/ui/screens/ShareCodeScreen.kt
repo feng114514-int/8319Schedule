@@ -34,6 +34,7 @@ import com.example.a8319schedule.data.ScheduleShareCodec
 import com.example.a8319schedule.viewmodel.CourseViewModel
 import com.example.a8319schedule.viewmodel.ScheduleViewModel
 import kotlinx.coroutines.launch
+import com.example.a8319schedule.ui.components.AppText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -118,7 +119,7 @@ private fun GenerateShareCodeTab(
                         tint = MaterialTheme.colorScheme.error
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("未找到激活的课表", color = MaterialTheme.colorScheme.onErrorContainer)
+                    AppText("未找到激活的课表", color = MaterialTheme.colorScheme.onErrorContainer)
                 }
             }
             return
@@ -142,7 +143,7 @@ private fun GenerateShareCodeTab(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("当前课表没有课程数据", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    AppText("当前课表没有课程数据", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             return
@@ -160,20 +161,20 @@ private fun GenerateShareCodeTab(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("当前课表", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    AppText("当前课表", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 }
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(
+                AppText(
                     "名称：${scheduleInfo.name}",
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Text(
+                AppText(
                     "课程数：${courses.distinctBy { it.courseGroupId.ifBlank { it.name } }.size} 门",
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Text(
+                AppText(
                     "记录数：${courses.size} 条",
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -212,7 +213,7 @@ private fun GenerateShareCodeTab(
             } else {
                 Icon(Icons.Default.QrCode, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("生成分享码", fontWeight = FontWeight.SemiBold)
+                AppText("生成分享码", fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -231,12 +232,12 @@ private fun GenerateShareCodeTab(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("分享码已生成", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        AppText("分享码已生成", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     }
                     Spacer(modifier = Modifier.height(12.dp))
 
                     SelectionContainer {
-                        Text(
+                        AppText(
                             shareCode,
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -246,7 +247,7 @@ private fun GenerateShareCodeTab(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    Text(
+                    AppText(
                         "大小：${shareCode.length} 字符",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
@@ -274,7 +275,7 @@ private fun GenerateShareCodeTab(
                 ) {
                     Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("复制", fontWeight = FontWeight.Medium)
+                    AppText("复制", fontWeight = FontWeight.Medium)
                 }
 
                 Button(
@@ -296,7 +297,7 @@ private fun GenerateShareCodeTab(
                 ) {
                     Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("分享", fontWeight = FontWeight.Medium)
+                    AppText("分享", fontWeight = FontWeight.Medium)
                 }
             }
 
@@ -314,10 +315,10 @@ private fun GenerateShareCodeTab(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("使用说明", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        AppText("使用说明", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     }
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
+                    AppText(
                         "1. 复制分享码发送给同学\n" +
                         "2. 对方在app中点击「分享课表」→「从分享码导入」\n" +
                         "3. 粘贴分享码即可导入完整课表\n" +
@@ -365,10 +366,10 @@ private fun ImportShareCodeTab(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("导入说明", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    AppText("导入说明", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 }
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(
+                AppText(
                     "粘贴从同学处获取的分享码（以 SCD: 开头），即可导入完整课表。",
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -385,8 +386,8 @@ private fun ImportShareCodeTab(
                 inputCode = it
                 importResult = null
             },
-            label = { Text("粘贴分享码") },
-            placeholder = { Text("SCD:1:XXXXXXXX:...") },
+            label = { AppText("粘贴分享码") },
+            placeholder = { AppText("SCD:1:XXXXXXXX:...") },
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 120.dp),
@@ -418,7 +419,7 @@ private fun ImportShareCodeTab(
         ) {
             Icon(Icons.Default.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("从剪贴板粘贴")
+            AppText("从剪贴板粘贴")
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -459,7 +460,7 @@ private fun ImportShareCodeTab(
             } else {
                 Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("导入课表", fontWeight = FontWeight.SemiBold)
+                AppText("导入课表", fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -477,10 +478,10 @@ private fun ImportShareCodeTab(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Error, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("导入失败", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer)
+                        AppText("导入失败", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer)
                     }
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
+                    AppText(
                         (importResult as ScheduleShareCodec.DecodeResult.Error).message,
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onErrorContainer
@@ -500,36 +501,36 @@ private fun ImportShareCodeTab(
         AlertDialog(
             onDismissRequest = { showConfirmDialog = false },
             title = {
-                Text("确认导入", fontWeight = FontWeight.SemiBold)
+                AppText("确认导入", fontWeight = FontWeight.SemiBold)
             },
             text = {
                 Column {
-                    Text("即将导入以下课表：", fontSize = 14.sp)
+                    AppText("即将导入以下课表：", fontSize = 14.sp)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
+                    AppText(
                         "名称：${scheduleData.n}",
                         fontWeight = FontWeight.Medium,
                         fontSize = 15.sp
                     )
                     if (scheduleData.d.isNotBlank()) {
-                        Text("描述：${scheduleData.d}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        AppText("描述：${scheduleData.d}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(
+                    AppText(
                         "课程数：${scheduleData.c.size} 门，共 ${success.courses.size} 条记录",
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (scheduleData.sd > 0) {
                         val dateFormat = java.text.SimpleDateFormat("yyyy年MM月dd日", java.util.Locale.CHINA)
-                        Text(
+                        AppText(
                             "开学日期：${dateFormat.format(java.util.Date(scheduleData.sd))}",
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text(
+                    AppText(
                         "注意：导入后将替换当前激活课表的所有课程数据" + if (scheduleData.sd > 0) "及开学日期" else "",
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.error,
@@ -560,12 +561,12 @@ private fun ImportShareCodeTab(
                         }
                     }
                 ) {
-                    Text("确认导入", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                    AppText("确认导入", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showConfirmDialog = false }) {
-                    Text("取消")
+                    AppText("取消")
                 }
             },
             shape = RoundedCornerShape(16.dp)

@@ -18,7 +18,7 @@ class AIChatMemoryManager(private val context: Context) {
     companion object {
         private const val TAG = "AIChatMemoryManager"
         private const val CONTEXT_FILE_NAME = "ai_chat_context.json"
-        private const val MAX_CONTEXT_ROUNDS = 20  // 最多保留 20 轮对话
+        private const val MAX_CONTEXT_TURNS = 12  // 最多保留 12 轮用户对话
     }
 
     private val json = Json {
@@ -28,6 +28,26 @@ class AIChatMemoryManager(private val context: Context) {
 
     private val contextFile: File
         get() = File(context.filesDir, CONTEXT_FILE_NAME)
+
+
+    private fun trimContext(messages: List<ChatMessage>): List<ChatMessage> {
+        if (messages.isEmpty()) return messages
+
+        // 避免把“只有 tool 结果、没有最终回答”的半轮请求带回下一次对话
+        val lastCompleteAnswer = messages.indexOfLast {
+            it.role == "assistant" && it.content.isNotBlank() && it.toolCalls.isEmpty()
+        }
+        val complete = if (lastCompleteAnswer >= 0) {
+            messages.take(lastCompleteAnswer + 1)
+        } else {
+            messages
+        }
+
+        val userIndices = complete.indices.filter { complete[it].role == "user" }
+        if (userIndices.size <= MAX_CONTEXT_TURNS) return complete
+        val start = userIndices[userIndices.size - MAX_CONTEXT_TURNS]
+        return complete.drop(start)
+    }
 
     /**
      * 读取保存的对话上下文
@@ -51,12 +71,7 @@ class AIChatMemoryManager(private val context: Context) {
      */
     suspend fun saveContext(messages: List<ChatMessage>) = withContext(Dispatchers.IO) {
         try {
-            // 只保留最近的 MAX_CONTEXT_ROUNDS 条消息
-            val trimmed = if (messages.size > MAX_CONTEXT_ROUNDS) {
-                messages.takeLast(MAX_CONTEXT_ROUNDS)
-            } else {
-                messages
-            }
+            val trimmed = trimContext(messages)
             if (trimmed.isEmpty()) {
                 deleteContext()
                 return@withContext

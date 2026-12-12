@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -33,10 +32,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.a8319schedule.data.Course
+import com.example.a8319schedule.ui.theme.AppMotion
 import com.example.a8319schedule.ui.theme.AppThemeManager
 import com.example.a8319schedule.ui.theme.StudioCard
 import com.example.a8319schedule.ui.theme.StudioInk
 import com.example.a8319schedule.ui.theme.StudioInkSoft
+import com.example.a8319schedule.ui.components.AppText
 
 /**
  * 在英文单词的字符之间插入零宽空格（ZWSP），允许单词中间换行。
@@ -68,7 +69,7 @@ fun CourseCard(
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.965f else 1f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        animationSpec = AppMotion.pressSpring,
         label = "coursePress"
     )
 
@@ -114,7 +115,7 @@ fun CourseCard(
                     .fillMaxHeight()
                     .padding(horizontal = 6.dp, vertical = 5.dp)
             ) {
-                Text(
+                AppText(
                     text = course.name.allowMidWordBreak(),
                     fontSize = 12.sp,
                     lineHeight = 14.sp,
@@ -125,7 +126,7 @@ fun CourseCard(
                 )
                 Spacer(Modifier.height(3.dp))
                 if (course.classroom.isNotEmpty()) {
-                    Text(
+                    AppText(
                         text = course.classroom.allowMidWordBreak(),
                         fontSize = 9.5.sp,
                         lineHeight = 12.sp,
@@ -135,7 +136,7 @@ fun CourseCard(
                     )
                 }
                 if (course.teacher.isNotEmpty()) {
-                    Text(
+                    AppText(
                         text = course.teacher.allowMidWordBreak(),
                         fontSize = 9.5.sp,
                         lineHeight = 12.sp,

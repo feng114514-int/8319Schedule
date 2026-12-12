@@ -1,14 +1,10 @@
 package com.example.a8319schedule.ui.screens
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,8 +21,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,18 +34,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import com.example.a8319schedule.ui.components.LiquidGlassTabs
+import com.example.a8319schedule.ui.components.LocalAdaptiveTextEnabled
+import com.example.a8319schedule.ui.components.rememberAdaptiveTextTransition
 import com.example.a8319schedule.ui.components.LiquidTabItem
 import com.example.a8319schedule.data.TrainingPlan
 import com.example.a8319schedule.data.TrainingPlanAll
 import com.example.a8319schedule.viewmodel.TrainingPlanViewModel
 import top.yukonga.miuix.kmp.basic.*
+import com.example.a8319schedule.ui.components.AppText
+import com.example.a8319schedule.ui.theme.AppMotion
 
 private val TrainingPlanContentTopPadding = 124.dp
 
@@ -75,38 +74,30 @@ fun TrainingPlanScreen(
                 .fillMaxWidth()
                 .weight(1f)
         ) {
+            val tabTransitioning = rememberAdaptiveTextTransition(selectedTab, 360)
+            CompositionLocalProvider(
+                LocalAdaptiveTextEnabled provides !tabTransitioning
+            ) {
             AnimatedContent(
                 targetState = selectedTab,
                 transitionSpec = {
                     if (targetState > initialState) {
                         (slideInHorizontally(
-                            animationSpec = tween(
-                                320,
-                                easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-                            )
-                        ) { it } + fadeIn(tween(240)))
+                            animationSpec = AppMotion.enter()
+                        ) { it })
                             .togetherWith(
                                 slideOutHorizontally(
-                                    animationSpec = tween(
-                                        280,
-                                        easing = CubicBezierEasing(0.4f, 0f, 1f, 1f)
-                                    )
-                                ) { -it } + fadeOut(tween(200))
+                                    animationSpec = AppMotion.exit()
+                                ) { -it }
                             )
                     } else {
                         (slideInHorizontally(
-                            animationSpec = tween(
-                                320,
-                                easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-                            )
-                        ) { -it } + fadeIn(tween(240)))
+                            animationSpec = AppMotion.enter()
+                        ) { -it })
                             .togetherWith(
                                 slideOutHorizontally(
-                                    animationSpec = tween(
-                                        280,
-                                        easing = CubicBezierEasing(0.4f, 0f, 1f, 1f)
-                                    )
-                                ) { it } + fadeOut(tween(200))
+                                    animationSpec = AppMotion.exit()
+                                ) { it }
                             )
                     }
                 },
@@ -117,6 +108,7 @@ fun TrainingPlanScreen(
                     0 -> ExecutionPlanContent(plans = plans, primaryColor = primaryColor)
                     else -> AllPlansContent(allPlans = allPlans, primaryColor = primaryColor)
                 }
+            }
             }
 
             LiquidGlassTabs(
@@ -197,13 +189,13 @@ private fun ExecutionPlanContent(plans: List<TrainingPlan>, primaryColor: Color)
                         modifier = Modifier.size(56.dp)
                     )
                     Spacer(modifier = Modifier.height(14.dp))
-                    Text(
+                    AppText(
                         text = "暂无培养方案",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(6.dp))
-                    Text(
+                    AppText(
                         text = "导入课表时会自动获取培养方案",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
@@ -247,18 +239,15 @@ private fun StaggeredItem(
         delay((index.coerceAtMost(10) * 42).toLong())
         visible = true
     }
-    val progress by animateFloatAsState(
-        targetValue = if (visible) 1f else 0f,
-        animationSpec = tween(300, easing = FastOutSlowInEasing),
+    val offsetY by animateDpAsState(
+        targetValue = if (visible) 0.dp else 26.dp,
+        animationSpec = AppMotion.enter(),
         label = "staggerCard"
     )
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer {
-                alpha = progress
-                translationY = (1f - progress) * 26.dp.toPx()
-            }
+            .offset(y = offsetY)
     ) {
         content()
     }
@@ -267,14 +256,14 @@ private fun StaggeredItem(
 @Composable
 private fun StatItem(value: String, label: String, primaryColor: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
+        AppText(
             text = value,
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             color = primaryColor
         )
         Spacer(modifier = Modifier.height(4.dp))
-        Text(
+        AppText(
             text = label,
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -297,14 +286,14 @@ private fun SemesterHeader(semester: String, count: Int, primaryColor: Color) {
                 .background(primaryColor)
         )
         Spacer(modifier = Modifier.width(8.dp))
-        Text(
+        AppText(
             text = semester,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.width(8.dp))
-        Text(
+        AppText(
             text = "（$count 门）",
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -341,14 +330,14 @@ private fun PlanCard(plan: TrainingPlan, primaryColor: Color) {
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    AppText(
                         text = plan.courseName,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = onSurface
                     )
                     Spacer(modifier = Modifier.height(2.dp))
-                    Text(
+                    AppText(
                         text = plan.courseCode,
                         fontSize = 12.sp,
                         color = onSurfaceVariant
@@ -359,7 +348,7 @@ private fun PlanCard(plan: TrainingPlan, primaryColor: Color) {
                     color = primaryColor.copy(alpha = 0.12f),
                     shape = RoundedCornerShape(20.dp)
                 ) {
-                    Text(
+                    AppText(
                         text = "${plan.credit} 学分",
                         fontSize = 12.sp,
                         color = primaryColor,
@@ -390,7 +379,7 @@ private fun PlanTag(text: String) {
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
         shape = RoundedCornerShape(8.dp)
     ) {
-        Text(
+        AppText(
             text = text,
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -537,14 +526,14 @@ private fun AllPlansContent(allPlans: List<TrainingPlanAll>, primaryColor: Color
                             )
                             Spacer(modifier = Modifier.height(14.dp))
                         }
-                        Text(
+                        AppText(
                             text = if (allPlans.isEmpty()) "暂无课程设置" else "当前筛选下无课程",
                             style = MaterialTheme.typography.titleMedium,
                             color = onSurfaceVariant
                         )
                         if (allPlans.isEmpty()) {
                             Spacer(modifier = Modifier.height(6.dp))
-                            Text(
+                            AppText(
                                 text = "导入课表时会自动获取培养方案",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = onSurfaceVariant.copy(alpha = 0.7f)
@@ -605,7 +594,7 @@ private fun AllPlanGroupHeader(
         } else {
             title
         }
-        Text(
+        AppText(
             text = displayTitle,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
@@ -613,7 +602,7 @@ private fun AllPlanGroupHeader(
         )
         Spacer(modifier = Modifier.width(8.dp))
         val credits = plans.mapNotNull { it.credit.toDoubleOrNull() }.sum()
-        Text(
+        AppText(
             text = "（${plans.size} 门 · ${formatCredit(credits)} 学分）",
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -655,14 +644,14 @@ private fun AllPlanCard(plan: TrainingPlanAll, primaryColor: Color) {
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    AppText(
                         text = plan.courseName,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = onSurface
                     )
                     Spacer(modifier = Modifier.height(2.dp))
-                    Text(
+                    AppText(
                         text = plan.courseCode,
                         fontSize = 12.sp,
                         color = onSurfaceVariant
@@ -673,7 +662,7 @@ private fun AllPlanCard(plan: TrainingPlanAll, primaryColor: Color) {
                     color = if (completed) doneColor.copy(alpha = 0.12f) else primaryColor.copy(alpha = 0.12f),
                     shape = RoundedCornerShape(20.dp)
                 ) {
-                    Text(
+                    AppText(
                         text = if (completed) "$score，${plan.credit.trim()} 学分" else "${plan.credit.trim()} 学分",
                         fontSize = 12.sp,
                         color = if (completed) doneColor else primaryColor,

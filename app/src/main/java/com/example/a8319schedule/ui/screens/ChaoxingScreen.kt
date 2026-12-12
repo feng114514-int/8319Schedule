@@ -22,7 +22,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +47,7 @@ import com.example.a8319schedule.ui.components.liquidGlassFrame
 import com.example.a8319schedule.ui.components.studioTintedFrame
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.CardDefaults
+import com.example.a8319schedule.ui.components.AppText
 
 /**
  * 学习通页面。
@@ -130,7 +130,7 @@ fun ChaoxingScreen(
             ) {
 
 
-                Text(
+                AppText(
                     text = "学习通",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
@@ -290,14 +290,14 @@ private fun CxAccountCard(
             Spacer(modifier = Modifier.width(14.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                AppText(
                     text = "登录学习通",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(3.dp))
-                Text(
+                AppText(
                     text = "同步课程、作业与任务点进度",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -309,7 +309,7 @@ private fun CxAccountCard(
                     .background(primaryColor)
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
-                Text(
+                AppText(
                     text = "登录",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
@@ -354,14 +354,14 @@ private fun CxAccountCard(
                 Spacer(modifier = Modifier.width(14.dp))
 
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    AppText(
                         text = realName?.takeIf { it.isNotBlank() } ?: "已登录学习通",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(2.dp))
-                    Text(
+                    AppText(
                         text = buildLoginSubtitle(uid, loginAt),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -370,7 +370,7 @@ private fun CxAccountCard(
                     )
                 }
 
-                Text(
+                AppText(
                     text = "退出",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -405,14 +405,14 @@ private fun CxSummaryCard(
         verticalAlignment = Alignment.CenterVertically
     ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                AppText(
                     text = "已同步课程",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
+                AppText(
                     text = if (isLoading) "同步中…" else "$courseCount 门",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
@@ -440,7 +440,7 @@ private fun CxLoadingCard() {
                 strokeWidth = 2.dp
             )
             Spacer(modifier = Modifier.width(10.dp))
-            Text(
+            AppText(
                 text = "正在同步课程…",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -471,7 +471,7 @@ internal fun CxCourseRow(course: CxCourseItem, index: Int, onClick: () -> Unit) 
             Spacer(modifier = Modifier.width(14.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                AppText(
                     text = course.name,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
@@ -481,7 +481,7 @@ internal fun CxCourseRow(course: CxCourseItem, index: Int, onClick: () -> Unit) 
                 )
                 if (course.teacher.isNotBlank()) {
                     Spacer(modifier = Modifier.height(3.dp))
-                    Text(
+                    AppText(
                         text = course.teacher,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -522,7 +522,7 @@ private fun CxHintCard(text: String, primaryColor: Color) {
                 modifier = Modifier.size(44.dp)
             )
             Spacer(modifier = Modifier.height(12.dp))
-            Text(
+            AppText(
                 text = text,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -543,7 +543,7 @@ private fun SectionHeader(
             .padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        AppText(
             text = title,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
@@ -551,7 +551,7 @@ private fun SectionHeader(
             modifier = Modifier.weight(1f)
         )
         if (actionText != null) {
-            Text(
+            AppText(
                 text = actionText,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
@@ -599,7 +599,7 @@ private fun CxQuickEntries(enabled: Boolean, onEntryClick: (String) -> Unit) {
                     )
                 }
                 Spacer(modifier = Modifier.height(7.dp))
-                Text(
+                AppText(
                     text = label,
                     style = MaterialTheme.typography.labelMedium,
                     color = if (enabled) MaterialTheme.colorScheme.onSurface
@@ -641,14 +641,14 @@ private fun CxCourseEntry(
             }
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                AppText(
                     text = "我的课程",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(3.dp))
-                Text(
+                AppText(
                     text = when {
                         isLoading -> "正在同步课程…"
                         courseCount > 0 -> "$courseCount 门课程"
@@ -728,7 +728,7 @@ private fun CxRemainingTabs(
         ) {
             val list = if (selected == 0) pendingWorks.take(5) else pendingExams.take(5)
             if (list.isEmpty()) {
-                Text(
+                AppText(
                     text = if (selected == 0) "没有未完成的作业" else "没有待开始的考试",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -752,7 +752,7 @@ private fun CxRemainingTabs(
                         )
                     }
                 }
-                Text(
+                AppText(
                     text = "查看全部 >",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
@@ -775,7 +775,7 @@ private fun RemainingRow(title: String, subtitle: String, badge: String) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
+            AppText(
                 text = title,
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Medium,
@@ -784,7 +784,7 @@ private fun RemainingRow(title: String, subtitle: String, badge: String) {
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(2.dp))
-            Text(
+            AppText(
                 text = subtitle,
                 style = MaterialTheme.typography.labelSmall,
                 fontSize = 10.sp,
@@ -792,7 +792,7 @@ private fun RemainingRow(title: String, subtitle: String, badge: String) {
             )
         }
         Spacer(modifier = Modifier.width(8.dp))
-        Text(
+        AppText(
             text = badge,
             style = MaterialTheme.typography.labelSmall,
             fontSize = 10.sp,

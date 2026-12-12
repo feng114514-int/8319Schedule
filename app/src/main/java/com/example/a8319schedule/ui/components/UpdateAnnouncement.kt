@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,6 +36,7 @@ import com.example.a8319schedule.ui.theme.StudioBlue
 import com.example.a8319schedule.ui.theme.StudioInk
 import com.example.a8319schedule.ui.theme.StudioInkSoft
 import com.example.a8319schedule.ui.theme.StudioMuted
+import com.example.a8319schedule.ui.components.AppText
 
 enum class UpdateSectionTone {
     ACCENT,
@@ -109,6 +109,33 @@ private val Announcement221 = UpdateAnnouncement(
     group = "1137435565"
 )
 
+private val Announcement230 = UpdateAnnouncement(
+    version = "2.3.0",
+    subtitle = "感谢使用江理课程表",
+    sections = listOf(
+        UpdateAnnouncementSection(
+            title = "新增",
+            items = listOf(
+                "继续重写部分页面",
+                "重写部分动画",
+                "字体随背景图反色",
+                "重写小部件"
+            ),
+            tone = UpdateSectionTone.ACCENT
+        ),
+        UpdateAnnouncementSection(
+            title = "修复",
+            items = listOf(
+                "部分页面存在透视上一层内容的问题"
+            ),
+            tone = UpdateSectionTone.BLUE
+        )
+    ),
+    footer = "",
+    date = "2026/12/13",
+    group = "1137435565"
+)
+
 private val Announcement222 = UpdateAnnouncement(
     version = "2.2.2",
     subtitle = "感谢使用江理课程表",
@@ -134,7 +161,7 @@ private val Announcement222 = UpdateAnnouncement(
     group = "1137435565"
 )
 
-val UpdateAnnouncementHistory = listOf(Announcement222, Announcement221, Announcement220)
+val UpdateAnnouncementHistory = listOf(Announcement230, Announcement222, Announcement221, Announcement220)
 
 val CurrentUpdateAnnouncement = UpdateAnnouncementHistory.first()
 
@@ -191,7 +218,7 @@ fun UpdateAnnouncementDialog(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
+                    AppText(
                         text = announcement.title,
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
@@ -204,7 +231,7 @@ fun UpdateAnnouncementDialog(
                             .background(StudioAccent.copy(alpha = 0.12f))
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
-                        Text(
+                        AppText(
                             text = "v${announcement.version}",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
@@ -215,7 +242,7 @@ fun UpdateAnnouncementDialog(
 
                 if (announcement.subtitle.isNotBlank()) {
                     Spacer(modifier = Modifier.height(6.dp))
-                    Text(
+                    AppText(
                         text = announcement.subtitle,
                         fontSize = 12.sp,
                         color = StudioMuted
@@ -244,7 +271,7 @@ fun UpdateAnnouncementDialog(
                                 .background(toneColor.copy(alpha = 0.12f))
                                 .padding(horizontal = 12.dp, vertical = 5.dp)
                         ) {
-                            Text(
+                            AppText(
                                 text = section.title,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -259,13 +286,13 @@ fun UpdateAnnouncementDialog(
                                     .padding(vertical = 3.dp),
                                 verticalAlignment = Alignment.Top
                             ) {
-                                Text(
+                                AppText(
                                     text = "•",
                                     fontSize = 13.sp,
                                     color = toneColor,
                                     modifier = Modifier.width(14.dp)
                                 )
-                                Text(
+                                AppText(
                                     text = item,
                                     fontSize = 13.sp,
                                     lineHeight = 19.sp,
@@ -277,7 +304,7 @@ fun UpdateAnnouncementDialog(
 
                     if (announcement.footer.isNotBlank()) {
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text(
+                        AppText(
                             text = announcement.footer,
                             fontSize = 11.sp,
                             color = StudioMuted
@@ -287,7 +314,7 @@ fun UpdateAnnouncementDialog(
 
                 if (announcement.date.isNotBlank()) {
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text(
+                    AppText(
                         text = "更新日期 ${announcement.date}",
                         fontSize = 11.sp,
                         color = StudioMuted
@@ -295,7 +322,7 @@ fun UpdateAnnouncementDialog(
                 }
                 if (announcement.group.isNotBlank()) {
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(
+                    AppText(
                         text = "交流群 ${announcement.group}",
                         fontSize = 11.sp,
                         color = StudioMuted
@@ -313,7 +340,7 @@ fun UpdateAnnouncementDialog(
                         .clickable { onDismiss() },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
+                    AppText(
                         text = "我知道了",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,

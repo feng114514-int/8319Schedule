@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -43,6 +42,8 @@ import com.example.a8319schedule.ui.theme.StudioAccent
 import com.example.a8319schedule.ui.theme.StudioInk
 import com.example.a8319schedule.ui.theme.StudioInkSoft
 import com.example.a8319schedule.ui.theme.StudioMuted
+import com.example.a8319schedule.ui.components.AppText
+import com.example.a8319schedule.ui.theme.AppMotion
 
 private val editorFieldBg = Color.White.copy(alpha = 0.12f)
 private val editorFieldBorder = Color.White.copy(alpha = 0.34f)
@@ -71,7 +72,7 @@ fun CourseEditorPreviewHero(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            AppText(
                 text = "实时预览",
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Medium,
@@ -87,7 +88,7 @@ fun CourseEditorPreviewHero(
                         .background(Color(selectedColor))
                 )
                 Spacer(Modifier.width(5.dp))
-                Text(
+                AppText(
                     text = courseEditorColorHex(selectedColor),
                     fontSize = 10.sp,
                     color = StudioMuted
@@ -123,7 +124,7 @@ fun CourseEditorPreviewHero(
             Spacer(Modifier.width(14.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                AppText(
                     text = name.ifBlank { "课程名称" },
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -159,13 +160,13 @@ fun CourseEditorPreviewHero(
 @Composable
 private fun PreviewInfoLine(label: String, value: String) {
     Row(verticalAlignment = Alignment.Top) {
-        Text(
+        AppText(
             text = label,
             modifier = Modifier.width(28.dp),
             fontSize = 10.sp,
             color = StudioMuted
         )
-        Text(
+        AppText(
             text = value,
             fontSize = 11.5.sp,
             color = StudioInkSoft,
@@ -192,7 +193,7 @@ fun CourseEditorSection(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            AppText(
                 text = index,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
@@ -200,7 +201,7 @@ fun CourseEditorSection(
                 color = StudioAccent
             )
             Spacer(Modifier.width(8.dp))
-            Text(
+            AppText(
                 text = title,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -235,7 +236,7 @@ fun CourseEditorField(
 ) {
     Column(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+            AppText(
                 text = label,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
@@ -277,7 +278,7 @@ fun CourseEditorField(
                     contentAlignment = Alignment.CenterStart
                 ) {
                     if (value.text.isEmpty()) {
-                        Text(
+                        AppText(
                             text = placeholder,
                             fontSize = 13.sp,
                             color = StudioMuted.copy(alpha = 0.85f)
@@ -314,12 +315,12 @@ fun CourseEditorDaySelector(
             val isSelected = selected == day
             val background by animateColorAsState(
                 targetValue = if (isSelected) StudioAccent else Color.Transparent,
-                animationSpec = tween(200),
+                animationSpec = AppMotion.medium(),
                 label = "editorDayBackground"
             )
             val foreground by animateColorAsState(
                 targetValue = if (isSelected) Color.White else StudioInkSoft,
-                animationSpec = tween(200),
+                animationSpec = AppMotion.medium(),
                 label = "editorDayForeground"
             )
             Box(
@@ -331,7 +332,7 @@ fun CourseEditorDaySelector(
                     .clickable { onSelect(day) },
                 contentAlignment = Alignment.Center
             ) {
-                Text(
+                AppText(
                     text = label,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
@@ -359,7 +360,7 @@ fun CourseEditorRangeBlock(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            AppText(
                 text = title,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
@@ -376,13 +377,13 @@ fun CourseEditorRangeBlock(
             steps = steps
         )
         Row(modifier = Modifier.fillMaxWidth()) {
-            Text(
+            AppText(
                 text = startCaption,
                 fontSize = 10.sp,
                 color = StudioMuted
             )
             Spacer(Modifier.weight(1f))
-            Text(
+            AppText(
                 text = endCaption,
                 fontSize = 10.sp,
                 color = StudioMuted
@@ -390,7 +391,7 @@ fun CourseEditorRangeBlock(
         }
         if (footnote != null) {
             Spacer(Modifier.height(4.dp))
-            Text(
+            AppText(
                 text = footnote,
                 fontSize = 10.sp,
                 color = StudioMuted
@@ -407,7 +408,7 @@ fun CourseEditorValuePill(text: String) {
             .background(StudioAccent.copy(alpha = 0.12f))
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
-        Text(
+        AppText(
             text = text,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
@@ -455,20 +456,20 @@ fun CourseEditorActionRow(
         )
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(
+            AppText(
                 text = title,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 color = contentColor
             )
-            Text(
+            AppText(
                 text = subtitle,
                 fontSize = 10.sp,
                 color = subColor,
                 modifier = Modifier.padding(top = 1.dp)
             )
         }
-        Text(
+        AppText(
             text = "›",
             fontSize = 20.sp,
             color = subColor
@@ -508,7 +509,7 @@ fun CourseEditorDialogPill(
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        AppText(
             text = text,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,

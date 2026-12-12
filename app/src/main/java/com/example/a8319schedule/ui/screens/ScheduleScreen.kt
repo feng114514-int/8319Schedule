@@ -1,14 +1,11 @@
 package com.example.a8319schedule.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,7 +13,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -25,7 +21,6 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +42,8 @@ import com.example.a8319schedule.data.PeriodTime
 import com.example.a8319schedule.data.ScheduleSettingsManager
 import com.example.a8319schedule.data.WeekCalculator
 import com.example.a8319schedule.ui.components.CourseCard
+import com.example.a8319schedule.ui.components.AppText
+import com.example.a8319schedule.ui.components.AppTextTone
 import com.example.a8319schedule.ui.components.StudioDialog
 import com.example.a8319schedule.ui.theme.StudioAccent
 import com.example.a8319schedule.ui.theme.StudioCard
@@ -62,7 +59,7 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import kotlin.math.abs
+import com.example.a8319schedule.ui.theme.AppMotion
 
 fun calculateWeekDates(weekNumber: Int, semesterStartDate: Long? = null): List<String> {
     val dateFormat = SimpleDateFormat("M/d", Locale.getDefault())
@@ -235,13 +232,13 @@ fun ScheduleScreen(
                 AnimatedVisibility(
                     visible = quoteExpanded,
                     enter = expandVertically(
-                        animationSpec = tween(240, easing = FastOutSlowInEasing),
+                        animationSpec = AppMotion.enter(),
                         expandFrom = Alignment.Top
-                    ) + fadeIn(tween(220)),
+                    ),
                     exit = shrinkVertically(
-                        animationSpec = tween(200, easing = FastOutSlowInEasing),
+                        animationSpec = AppMotion.exit(),
                         shrinkTowards = Alignment.Top
-                    ) + fadeOut(tween(160))
+                    )
                 ) {
                     QuoteBanner(
                         quote = dailyQuote,
@@ -266,17 +263,9 @@ fun ScheduleScreen(
                 val weekDates = remember(weekNumber, semesterStartDate) {
                     calculateWeekDates(weekNumber, semesterStartDate)
                 }
-                val pageOffset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
 
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            val p = abs(pageOffset).coerceIn(0f, 1f)
-                            alpha = 1f - p * 0.28f
-                            scaleX = 1f - p * 0.02f
-                            scaleY = 1f - p * 0.02f
-                        }
+                    modifier = Modifier.fillMaxSize()
                 ) {
                     WeekStrip(
                         weekNumber = weekNumber,
@@ -296,12 +285,12 @@ fun ScheduleScreen(
                         modifier = Modifier.weight(1f)
                     )
 
-                    Text(
+                    AppText(
                         text = "左右滑动切换周次",
                         style = MaterialTheme.typography.labelSmall,
                         fontSize = 10.sp,
                         letterSpacing = 1.sp,
-                        color = StudioMuted,
+                        tone = AppTextTone.Muted,
                         textAlign = TextAlign.Center,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -342,12 +331,12 @@ private fun ScheduleHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
+            AppText(
                 text = "${month}月${day}日 · ${dayLabel}",
                 fontSize = 22.sp,
                 lineHeight = 28.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = StudioInk
+                tone = AppTextTone.Primary
             )
             Spacer(Modifier.height(7.dp))
             Row(
@@ -358,11 +347,11 @@ private fun ScheduleHeader(
                     .padding(horizontal = 11.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                AppText(
                     text = "第 $currentWeek 周",
                     fontSize = 11.sp,
                     letterSpacing = 0.4.sp,
-                    color = StudioInkSoft
+                    tone = AppTextTone.Secondary
                 )
                 Spacer(Modifier.width(3.dp))
                 Icon(
@@ -389,11 +378,11 @@ private fun ScheduleHeader(
                 modifier = Modifier.size(16.dp)
             )
             Spacer(Modifier.width(4.dp))
-            Text(
+            AppText(
                 text = "添加",
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
-                color = StudioInkSoft
+                tone = AppTextTone.Secondary
             )
         }
     }
@@ -417,10 +406,10 @@ private fun QuoteBanner(quote: String, onClose: () -> Unit) {
                     .background(StudioAccent)
             )
             Spacer(Modifier.width(10.dp))
-            Text(
+            AppText(
                 text = quote,
                 style = MaterialTheme.typography.bodySmall,
-                color = StudioInkSoft,
+                tone = AppTextTone.Secondary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
@@ -479,7 +468,7 @@ private fun WeekStrip(
                         .padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(
+                    AppText(
                         text = day,
                         fontSize = 10.sp,
                         lineHeight = 11.sp,
@@ -487,7 +476,7 @@ private fun WeekStrip(
                         color = if (isToday) accent else StudioMuted
                     )
                     Spacer(Modifier.height(1.dp))
-                    Text(
+                    AppText(
                         text = weekDates.getOrNull(index).orEmpty(),
                         fontSize = 11.sp,
                         lineHeight = 12.sp,
@@ -564,25 +553,25 @@ fun TimeColumn(
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
+                    AppText(
                         text = "${bigPeriod + 1}",
                         fontSize = 13.sp,
                         lineHeight = 15.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = StudioInk
+                        tone = AppTextTone.Primary
                     )
                     if (periodTime != null) {
-                        Text(
+                        AppText(
                             text = periodTime.startTime,
                             fontSize = 8.sp,
                             lineHeight = 10.sp,
-                            color = StudioMuted
+                            tone = AppTextTone.Muted
                         )
-                        Text(
+                        AppText(
                             text = periodTime.endTime,
                             fontSize = 8.sp,
                             lineHeight = 10.sp,
-                            color = StudioMuted
+                            tone = AppTextTone.Muted
                         )
                     }
                 }
@@ -658,7 +647,7 @@ fun CourseLayoutItem(
     }
     val appear by animateFloatAsState(
         targetValue = if (appeared) 1f else 0f,
-        animationSpec = tween(260, easing = FastOutSlowInEasing),
+        animationSpec = AppMotion.medium(),
         label = "courseAppear"
     )
 
@@ -714,16 +703,16 @@ fun WeekPickerDialog(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                AppText(
                     text = "选择周次",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = StudioInk
+                    tone = AppTextTone.Primary
                 )
-                Text(
+                AppText(
                     text = "当前第 $currentWeek 周",
                     fontSize = 11.sp,
-                    color = StudioMuted,
+                    tone = AppTextTone.Muted,
                     modifier = Modifier.padding(top = 3.dp)
                 )
             }
@@ -734,11 +723,11 @@ fun WeekPickerDialog(
                     .padding(horizontal = 12.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                AppText(
                     text = "本周",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
-                    color = StudioAccent
+                    tone = AppTextTone.Accent
                 )
             }
         }
@@ -771,7 +760,7 @@ fun WeekPickerDialog(
                             .clickable { closeWith { onWeekSelected(week) } },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
+                        AppText(
                             text = "$week",
                             fontSize = 14.sp,
                             fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
@@ -784,10 +773,10 @@ fun WeekPickerDialog(
         }
 
         Spacer(Modifier.height(10.dp))
-        Text(
+        AppText(
             text = "点击周次直接切换，左右滑动课表也可以翻周",
             fontSize = 10.sp,
-            color = StudioMuted,
+            tone = AppTextTone.Muted,
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center
         )

@@ -31,6 +31,7 @@ import com.example.a8319schedule.data.ScheduleInfo
 import com.example.a8319schedule.data.TimetableParser
 import top.yukonga.miuix.kmp.basic.*
 import androidx.compose.foundation.shape.CircleShape
+import com.example.a8319schedule.ui.components.AppText
 
 @Composable
 fun ImportOptionDialog(
@@ -74,7 +75,7 @@ fun ImportOptionDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
+                    AppText(
                         text = "导入选项",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -97,7 +98,7 @@ fun ImportOptionDialog(
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                 ) {
-                    Text(
+                    AppText(
                         "请选择导入方式：",
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(bottom = 16.dp),
@@ -122,7 +123,7 @@ fun ImportOptionDialog(
                                 FilterChip(
                                     onClick = { selectedScheduleId = schedule.id },
                                     label = { 
-                                        Text(
+                                        AppText(
                                             schedule.name, 
                                             fontSize = 12.sp,
                                             maxLines = 1
@@ -158,7 +159,7 @@ fun ImportOptionDialog(
                         OutlinedTextField(
                             value = newScheduleName,
                             onValueChange = { newScheduleName = it },
-                            label = { Text("课表名称") },
+                            label = { AppText("课表名称") },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
@@ -169,7 +170,7 @@ fun ImportOptionDialog(
                         OutlinedTextField(
                             value = newScheduleDescription,
                             onValueChange = { newScheduleDescription = it },
-                            label = { Text("课表描述（可选）") },
+                            label = { AppText("课表描述（可选）") },
                             modifier = Modifier.fillMaxWidth(),
                             maxLines = 3,
                             shape = RoundedCornerShape(12.dp)
@@ -178,7 +179,7 @@ fun ImportOptionDialog(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    Text(
+                    AppText(
                         "将要导入 ${parseResult.courses.size} 门课程",
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -193,7 +194,7 @@ fun ImportOptionDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("取消")
+                        AppText("取消")
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
@@ -213,7 +214,7 @@ fun ImportOptionDialog(
                         },
                         cornerRadius = 24.dp
                     ) {
-                        Text("下一步")
+                        AppText("下一步")
                     }
                 }
             }
@@ -248,7 +249,7 @@ private fun HyperOSRadioOption(
                 onClick = onClick
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text(
+            AppText(
                 text = title,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (selected) {

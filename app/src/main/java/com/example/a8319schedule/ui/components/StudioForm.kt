@@ -31,7 +31,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -51,6 +50,8 @@ import com.example.a8319schedule.ui.theme.StudioInkSoft
 import com.example.a8319schedule.ui.theme.StudioLine
 import com.example.a8319schedule.ui.theme.StudioLineStrong
 import com.example.a8319schedule.ui.theme.StudioMuted
+import com.example.a8319schedule.ui.components.AppText
+import com.example.a8319schedule.ui.theme.AppMotion
 
 /** 统一的浅色主题色半透明、无圆角卡片框 */
 @Composable
@@ -94,7 +95,7 @@ fun GlassFormCard(
 
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
-    Text(
+    AppText(
         text = text,
         fontSize = 12.sp,
         fontWeight = FontWeight.Medium,
@@ -115,7 +116,7 @@ fun StudioTextField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
+        label = { AppText(label) },
         modifier = modifier.fillMaxWidth(),
         singleLine = singleLine,
         shape = RoundedCornerShape(0.dp),
@@ -136,7 +137,7 @@ fun StudioTextField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
+        label = { AppText(label) },
         modifier = modifier.fillMaxWidth(),
         singleLine = singleLine,
         shape = RoundedCornerShape(0.dp),
@@ -175,12 +176,12 @@ fun DayChips(
             val isSelected = selected == day
             val bg by animateColorAsState(
                 targetValue = if (isSelected) StudioAccent else Color.Transparent,
-                animationSpec = tween(180),
+                animationSpec = AppMotion.quick(),
                 label = "dayBg"
             )
             val fg by animateColorAsState(
                 targetValue = if (isSelected) StudioCard else StudioInkSoft,
-                animationSpec = tween(180),
+                animationSpec = AppMotion.quick(),
                 label = "dayFg"
             )
             Box(
@@ -196,7 +197,7 @@ fun DayChips(
                     .padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
+                AppText(
                     text = label,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
@@ -252,10 +253,7 @@ fun ColorPalette(
                         val isSelected = color == selected
                         val checkScale by animateFloatAsState(
                             targetValue = if (isSelected) 1f else 0f,
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                stiffness = Spring.StiffnessMedium
-                            ),
+                            animationSpec = AppMotion.dialogSpring,
                             label = "colorCheck"
                         )
                         Box(
@@ -327,7 +325,7 @@ fun StudioPrimaryButton(
             )
             Spacer(Modifier.width(8.dp))
         }
-        Text(
+        AppText(
             text = text,
             fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold,
@@ -362,7 +360,7 @@ fun StudioOutlinedButton(
             )
             Spacer(Modifier.width(8.dp))
         }
-        Text(
+        AppText(
             text = text,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,

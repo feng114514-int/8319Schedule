@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">江理课程表</string>
-    <string name="widget_name">今日课表</string>
-    <string name="widget_description">显示今日课程信息</string>
+    <string name="widget_name">江理课程表</string>
+    <string name="widget_description">今日课程、当前/下一节与时间线</string>
     
     <!-- WebView相关字符串 -->
     <string name="title_enter_url">输入网址</string>

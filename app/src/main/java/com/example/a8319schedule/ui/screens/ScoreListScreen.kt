@@ -14,7 +14,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,6 +42,7 @@ import com.example.a8319schedule.data.Score
 import com.example.a8319schedule.viewmodel.ScoreViewModel
 import top.yukonga.miuix.kmp.basic.*
 import java.text.DecimalFormat
+import com.example.a8319schedule.ui.components.AppText
 
 @Composable
 fun ScoreListScreen(
@@ -79,13 +79,13 @@ fun ScoreListScreen(
                         modifier = Modifier.size(64.dp)
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text(
+                    AppText(
                         text = "暂无成绩数据",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
+                    AppText(
                         text = "导入课表时会自动获取成绩",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
@@ -214,7 +214,7 @@ private fun ScoreSummaryCard(
                     )
                 }
                 Spacer(modifier = Modifier.width(12.dp))
-                Text(
+                AppText(
                     text = "成绩概览",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -266,14 +266,14 @@ private fun SummaryStatItem(
     valueColor: Color
 ) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
+        AppText(
             text = value,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             color = valueColor
         )
         Spacer(modifier = Modifier.height(2.dp))
-        Text(
+        AppText(
             text = label,
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -295,7 +295,7 @@ private fun SemesterSectionHeader(
             .padding(top = 8.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        AppText(
             text = semester,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
@@ -306,7 +306,7 @@ private fun SemesterSectionHeader(
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
             shape = RoundedCornerShape(10.dp)
         ) {
-            Text(
+            AppText(
                 text = "$courseCount 门",
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.primary,
@@ -315,7 +315,7 @@ private fun SemesterSectionHeader(
             )
         }
         Spacer(modifier = Modifier.weight(1f))
-        Text(
+        AppText(
             text = "学分 ${df.format(semesterCredit)}  绩点 ${df.format(semesterGpa)}",
             fontSize = 11.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -369,13 +369,13 @@ private fun ScoreCard(score: Score, primaryColor: Color) {
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
-                        Text(
+                        AppText(
                             text = score.courseName,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = onSurface
                         )
-                        Text(
+                        AppText(
                             text = score.courseCode,
                             fontSize = 11.sp,
                             color = onSurfaceVariant
@@ -407,14 +407,14 @@ private fun ScoreCard(score: Score, primaryColor: Color) {
 
             // 成绩大字
             Column(horizontalAlignment = Alignment.End) {
-                Text(
+                AppText(
                     text = score.score.ifBlank { "-" },
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
                     color = scoreColor
                 )
                 if (score.totalHours.isNotBlank()) {
-                    Text(
+                    AppText(
                         text = "${score.totalHours}学时",
                         fontSize = 11.sp,
                         color = onSurfaceVariant
@@ -431,7 +431,7 @@ private fun ScoreTag(text: String, color: Color) {
         color = color.copy(alpha = 0.1f),
         shape = RoundedCornerShape(8.dp)
     ) {
-        Text(
+        AppText(
             text = text,
             fontSize = 11.sp,
             color = color,
@@ -568,14 +568,14 @@ private fun BigStatItem(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
+        AppText(
             text = value,
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             color = color
         )
         Spacer(modifier = Modifier.height(2.dp))
-        Text(
+        AppText(
             text = label,
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -596,14 +596,14 @@ private fun ChartCard(
         colors = CardDefaults.defaultColors(color = MaterialTheme.colorScheme.surface)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(
+            AppText(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = onSurface
             )
             if (subtitle.isNotBlank()) {
-                Text(
+                AppText(
                     text = subtitle,
                     fontSize = 12.sp,
                     color = onSurfaceVariant,
@@ -630,7 +630,7 @@ private fun GpaTrendChart(data: List<SemesterGpaPoint>, primaryColor: Color) {
             modifier = Modifier.fillMaxWidth().height(120.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text("暂无有效绩点数据", fontSize = 13.sp, color = onSurfaceVariant)
+            AppText("暂无有效绩点数据", fontSize = 13.sp, color = onSurfaceVariant)
         }
         return
     }
@@ -811,7 +811,7 @@ private fun CreditBySemesterChart(data: List<SemesterCredit>, primaryColor: Colo
             modifier = Modifier.fillMaxWidth().height(120.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text("暂无已获得学分数据", fontSize = 13.sp, color = onSurfaceVariant)
+            AppText("暂无已获得学分数据", fontSize = 13.sp, color = onSurfaceVariant)
         }
         return
     }
