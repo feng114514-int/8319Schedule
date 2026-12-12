@@ -30,9 +30,7 @@ fun SchoolSelectionScreen(
             HyperOSScreenTopBar(
                 title = "选择学校",
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回")
-                    }
+
                 }
             )
         }

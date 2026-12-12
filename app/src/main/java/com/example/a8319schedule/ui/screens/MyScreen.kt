@@ -1,6 +1,7 @@
 package com.example.a8319schedule.ui.screens
 
 import androidx.compose.animation.*
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -10,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
@@ -20,10 +22,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
+import com.example.a8319schedule.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a8319schedule.ui.components.CurrentUpdateAnnouncement
+import com.example.a8319schedule.ui.components.liquidGlassFrame
+import com.example.a8319schedule.ui.theme.StudioAccent
 import com.example.a8319schedule.viewmodel.ScheduleViewModel
 import top.yukonga.miuix.kmp.basic.*
 
@@ -31,32 +38,28 @@ import top.yukonga.miuix.kmp.basic.*
 fun MyScreen(
     scheduleViewModel: ScheduleViewModel = viewModel(),
     onNavigateToScheduleManagement: () -> Unit = {},
-    onNavigateToSettings: () -> Unit = {},
+    onNavigateToSettingsHub: () -> Unit = {},
     onNavigateToImport: () -> Unit = {},
     onNavigateToUpdateOtherInfo: () -> Unit = {},
     onNavigateToExamList: () -> Unit = {},
     onNavigateToScore: () -> Unit = {},
     onNavigateToTrainingPlan: () -> Unit = {},
     onNavigateToExport: () -> Unit = {},
-    onNavigateToWidgetSettings: () -> Unit = {},
-    onNavigateToNotificationSettings: () -> Unit = {},
-    onNavigateToAISettings: () -> Unit = {},
     onNavigateToAIChat: () -> Unit = {},
     onNavigateToAIVisionImport: () -> Unit = {},
     onNavigateToShareCode: () -> Unit = {},
     onBack: () -> Unit = {}
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
-    val bgColor = MaterialTheme.colorScheme.surface
-    
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(bgColor)
     ) {
         // 顶部导航栏 - HyperOS 风格
         Surface(
             modifier = Modifier.fillMaxWidth(),
+            color = Color.Transparent,
             tonalElevation = 0.dp
         ) {
             Row(
@@ -66,13 +69,7 @@ fun MyScreen(
                     .padding(horizontal = 8.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "返回",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+
                 
                 Text(
                     text = "我的",
@@ -94,8 +91,8 @@ fun MyScreen(
             item {
                 HyperOSProfileCard(
                     appName = "江理课程表",
-                    version = "v1.1.2",
-                    slogan = "好好学习，天天向上",
+                    version = "v${CurrentUpdateAnnouncement.version}",
+                    slogan = "志存高远，责任为先",
                     primaryColor = primaryColor
                 )
             }
@@ -111,125 +108,85 @@ fun MyScreen(
                 )
             }
             
-            // 课表管理
+            // 功能组：同一栏目的行直接相连，用主题色细线分隔
             item {
-                MyMenuItem(
-                    title = "课表管理",
-                    description = "管理多个课表",
-                    iconVector = Icons.Default.CalendarViewWeek,
-                    onClick = onNavigateToScheduleManagement,
-                    primaryColor = primaryColor
-                )
-            }
-            
-            // 导入课表
-            item {
-                MyMenuItem(
-                    title = "导入课表",
-                    description = "从教务系统导入新课表",
-                    iconVector = Icons.Default.Download,
-                    onClick = onNavigateToImport,
-                    primaryColor = primaryColor
-                )
-            }
-
-            // 更新其它信息
-            item {
-                MyMenuItem(
-                    title = "更新其它信息",
-                    description = "单独导入考试/成绩/培养方案",
-                    iconVector = Icons.Default.Sync,
-                    onClick = onNavigateToUpdateOtherInfo,
-                    primaryColor = primaryColor
-                )
-            }
-            
-            // 考试安排
-            item {
-                MyMenuItem(
-                    title = "考试安排",
-                    description = "查看本学期考试安排",
-                    iconVector = Icons.Default.Event,
-                    onClick = onNavigateToExamList,
-                    primaryColor = primaryColor
-                )
-            }
-            
-            // 成绩查询
-            item {
-                MyMenuItem(
-                    title = "成绩查询",
-                    description = "查看历史成绩和绩点",
-                    iconVector = Icons.Default.Grade,
-                    onClick = onNavigateToScore,
-                    primaryColor = primaryColor
-                )
-            }
-            
-            // 培养方案
-            item {
-                MyMenuItem(
-                    title = "培养方案",
-                    description = "查看培养方案和执行计划",
-                    iconVector = Icons.Default.MenuBook,
-                    onClick = onNavigateToTrainingPlan,
-                    primaryColor = primaryColor
-                )
-            }
-            
-            // 导出课表
-            item {
-                MyMenuItem(
-                    title = "导出课表",
-                    description = "导出当前课表数据",
-                    iconVector = Icons.Default.Share,
-                    onClick = onNavigateToExport,
-                    primaryColor = primaryColor
-                )
-            }
-            
-            // 分享课表
-            item {
-                MyMenuItem(
-                    title = "分享课表",
-                    description = "生成分享码或从分享码导入",
-                    iconVector = Icons.Default.QrCode,
-                    onClick = onNavigateToShareCode,
-                    primaryColor = primaryColor
-                )
-            }
-            
-            // 课表设置
-            item {
-                MyMenuItem(
-                    title = "课表设置",
-                    description = "设置开学日期，上课时间等",
-                    iconVector = Icons.Default.Settings,
-                    onClick = onNavigateToSettings,
-                    primaryColor = primaryColor
-                )
-            }
-            
-            // 小部件设置
-            item {
-                MyMenuItem(
-                    title = "小部件设置",
-                    description = "设置桌面小部件",
-                    iconVector = Icons.Default.Widgets,
-                    onClick = onNavigateToWidgetSettings,
-                    primaryColor = primaryColor
-                )
-            }
-            
-            // 通知设置
-            item {
-                MyMenuItem(
-                    title = "通知设置",
-                    description = "上课提醒和每日课表摘要",
-                    iconVector = Icons.Default.Notifications,
-                    onClick = onNavigateToNotificationSettings,
-                    primaryColor = primaryColor
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .liquidGlassFrame()
+                ) {
+                    MyMenuItem(
+                        title = "课表管理",
+                        description = "管理多个课表",
+                        iconVector = Icons.Default.CalendarViewWeek,
+                        onClick = onNavigateToScheduleManagement,
+                        primaryColor = primaryColor
+                    )
+                    MyMenuDivider()
+                    MyMenuItem(
+                        title = "导入课表",
+                        description = "从教务系统导入新课表",
+                        iconVector = Icons.Default.Download,
+                        onClick = onNavigateToImport,
+                        primaryColor = primaryColor
+                    )
+                    MyMenuDivider()
+                    MyMenuItem(
+                        title = "更新其它信息",
+                        description = "单独导入考试/成绩/培养方案",
+                        iconVector = Icons.Default.Sync,
+                        onClick = onNavigateToUpdateOtherInfo,
+                        primaryColor = primaryColor
+                    )
+                    MyMenuDivider()
+                    MyMenuItem(
+                        title = "考试安排",
+                        description = "查看本学期考试安排",
+                        iconVector = Icons.Default.Event,
+                        onClick = onNavigateToExamList,
+                        primaryColor = primaryColor
+                    )
+                    MyMenuDivider()
+                    MyMenuItem(
+                        title = "成绩查询",
+                        description = "查看历史成绩和绩点",
+                        iconVector = Icons.Default.Grade,
+                        onClick = onNavigateToScore,
+                        primaryColor = primaryColor
+                    )
+                    MyMenuDivider()
+                    MyMenuItem(
+                        title = "培养方案",
+                        description = "查看培养方案和执行计划",
+                        iconVector = Icons.Default.MenuBook,
+                        onClick = onNavigateToTrainingPlan,
+                        primaryColor = primaryColor
+                    )
+                    MyMenuDivider()
+                    MyMenuItem(
+                        title = "导出课表",
+                        description = "导出当前课表数据",
+                        iconVector = Icons.Default.Share,
+                        onClick = onNavigateToExport,
+                        primaryColor = primaryColor
+                    )
+                    MyMenuDivider()
+                    MyMenuItem(
+                        title = "分享课表",
+                        description = "生成分享码或从分享码导入",
+                        iconVector = Icons.Default.QrCode,
+                        onClick = onNavigateToShareCode,
+                        primaryColor = primaryColor
+                    )
+                    MyMenuDivider()
+                    MyMenuItem(
+                        title = "设置",
+                        description = "课表、小部件、通知与 AI 设置",
+                        iconVector = Icons.Default.Settings,
+                        onClick = onNavigateToSettingsHub,
+                        primaryColor = primaryColor
+                    )
+                }
             }
 
             // AI 助手区标题
@@ -242,38 +199,29 @@ fun MyScreen(
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
             }
-            
 
             item {
-                MyMenuItem(
-                    title = "AI助手设置",
-                    description = "配置大模型API",
-                    iconVector = Icons.Default.AutoAwesome,
-                    onClick = onNavigateToAISettings,
-                    primaryColor = MaterialTheme.colorScheme.tertiary
-                )
-            }
-            
-
-            item {
-                MyMenuItem(
-                    title = "AI助手",
-                    description = "用AI帮你管理信息",
-                    iconVector = Icons.Default.Chat,
-                    onClick = onNavigateToAIChat,
-                    primaryColor = MaterialTheme.colorScheme.tertiary
-                )
-            }
-            
-            // AI导入
-            item {
-                MyMenuItem(
-                    title = "AI导入（敬请期待）",
-                    description = "拍照或上传课表图片识别导入",
-                    iconVector = Icons.Default.PhotoCamera,
-                    onClick = onNavigateToAIVisionImport,
-                    primaryColor = MaterialTheme.colorScheme.tertiary
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .liquidGlassFrame()
+                ) {
+                    MyMenuItem(
+                        title = "AI助手",
+                        description = "用AI帮你管理信息",
+                        iconVector = Icons.Default.Chat,
+                        onClick = onNavigateToAIChat,
+                        primaryColor = primaryColor
+                    )
+                    MyMenuDivider()
+                    MyMenuItem(
+                        title = "AI导入（敬请期待）",
+                        description = "拍照或上传课表图片识别导入",
+                        iconVector = Icons.Default.PhotoCamera,
+                        onClick = onNavigateToAIVisionImport,
+                        primaryColor = primaryColor
+                    )
+                }
             }
             
             // 关于信息
@@ -289,15 +237,12 @@ fun MyScreen(
             }
             
             item {
-                HyperOSCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.defaultColors(
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                    )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .liquidGlassFrame()
+                        .padding(16.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp)
-                    ) {
                         Text(
                             text = "关于江理课程表",
                             style = MaterialTheme.typography.titleMedium,
@@ -319,8 +264,8 @@ fun MyScreen(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "虚拟现实技术 许晨\n智能建造 陶学帅\n智能建造 宁佳俊\n软件工程 李翰深\n智能建造 林惠康\n" +
-                                    "虚拟现实技术 张志凯\n软件工程 徐强\n化学工程与工艺 曾庆灵\n智能建造 朱祥云\n(排名不分先后)",
+                            text = "虚拟现实技术 许晨\n电气工程及其自动化 陶学帅\n材料成型与控制工程 宁佳俊\n软件工程 李翰深\n软件工程 林惠康\n" +
+                                    "虚拟现实技术 张志凯\n软件工程 徐强\n化学工程与工艺 曾庆灵\n化学工程与工艺 李强\n计算机科学与技术 黄川云\n机械电子工程 郭超\n网络空间安全 朱祥云\nZero_One工作室\n(排名不分先后)",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -337,8 +282,20 @@ fun MyScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = "交流群",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "1137435565",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-                }
             }
             
             item {
@@ -349,72 +306,58 @@ fun MyScreen(
 }
 
 @Composable
+private fun MyMenuDivider() {
+    HorizontalDivider(
+        thickness = 1.dp,
+        color = Color.White.copy(alpha = 0.45f)
+    )
+}
+
+@Composable
 fun HyperOSProfileCard(
     appName: String,
     version: String,
     slogan: String,
     primaryColor: Color
 ) {
-    HyperOSCard(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.defaultColors(
-            color = primaryColor.copy(alpha = 0.1f)
-        )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // App 图标 - 渐变背景
-            Box(
-                modifier = Modifier
-                    .size(80.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(
-                                primaryColor,
-                                primaryColor.copy(alpha = 0.7f)
-                            )
-                        )
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.School,
-                    contentDescription = "App Icon",
-                    modifier = Modifier.size(40.dp),
-                    tint = Color.White
-                )
-            }
+        // 校徽直接放在页面底色上，不加任何底板
+        Icon(
+            painter = painterResource(R.drawable.ic_notification_jxust),
+            contentDescription = "江西理工大学校徽",
+            tint = primaryColor,
+            modifier = Modifier.size(94.dp)
+        )
             
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            Text(
-                text = appName,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            
-            Spacer(modifier = Modifier.height(4.dp))
-            
-            Text(
-                text = version,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            
-            Spacer(modifier = Modifier.height(8.dp))
-            
-            Text(
-                text = slogan,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-            )
-        }
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = appName,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Text(
+            text = version,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = slogan,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+        )
     }
 }
 
@@ -427,36 +370,21 @@ fun MyMenuItem(
     primaryColor: Color,
     showArrow: Boolean = true
 ) {
-    Surface(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable { onClick() },
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(16.dp)
+            .clickable { onClick() }
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // 图标容器
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(primaryColor.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = iconVector,
-                    contentDescription = title,
-                    tint = primaryColor,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-            
+            // 图标不加底板，直接使用主题色
+            Icon(
+                imageVector = iconVector,
+                contentDescription = title,
+                tint = primaryColor,
+                modifier = Modifier.size(26.dp)
+            )
+
             Spacer(modifier = Modifier.width(16.dp))
             
             Column(modifier = Modifier.weight(1f)) {
@@ -486,6 +414,5 @@ fun MyMenuItem(
                         .graphicsLayer { rotationZ = 180f }
                 )
             }
-        }
     }
 }

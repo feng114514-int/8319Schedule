@@ -17,4 +17,12 @@
             <certificates src="user" />
         </trust-anchors>
     </domain-config>
+
+    <!-- 学习通生态内部仍有 http 跳转（如 i.mooc.chaoxing.com），需放行明文 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">chaoxing.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
 </network-security-config>

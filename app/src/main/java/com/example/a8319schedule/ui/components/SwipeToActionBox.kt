@@ -69,12 +69,16 @@ fun SwipeToActionBox(
     }
 
     Box(modifier = modifier.fillMaxWidth()) {
-        // 底层：右侧两个操作按钮，右对齐并填满高度
+        // 底层：右侧两个操作按钮，只在左滑露出时绘制，避免透过玻璃卡片显示出来
+        if (offsetX.value < -0.5f) {
+        Box(
+            modifier = Modifier.matchParentSize(),
+            contentAlignment = Alignment.CenterEnd
+        ) {
         Row(
             modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .fillMaxHeight()
                 .width(actionWidth)
+                .fillMaxHeight()
         ) {
             // 编辑按钮 - 灰色，左半
             ActionButton(
@@ -98,6 +102,8 @@ fun SwipeToActionBox(
                     onDelete()
                 }
             )
+        }
+        }
         }
 
         // 上层：内容卡片，随拖拽水平偏移

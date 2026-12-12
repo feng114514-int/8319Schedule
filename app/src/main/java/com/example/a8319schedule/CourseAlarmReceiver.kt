@@ -34,6 +34,7 @@ class CourseAlarmReceiver : BroadcastReceiver() {
 
         // 确保通知渠道存在
         createNotificationChannels(context)
+        CourseLiveUpdateManager.ensureChannel(context)
 
         when (intent.action) {
             CourseAlarmScheduler.ACTION_COURSE_REMINDER -> {
@@ -41,6 +42,24 @@ class CourseAlarmReceiver : BroadcastReceiver() {
             }
             CourseAlarmScheduler.ACTION_DAILY_SUMMARY -> {
                 showDailySummary(context)
+            }
+            CourseAlarmScheduler.ACTION_LIVE_START -> {
+                // 从数据库实时读取课程、周次与考试，内容与刷新一致
+                CourseLiveUpdateManager.refresh(context)
+            }
+            CourseAlarmScheduler.ACTION_LIVE_END -> {
+                // 下课后按课表重算：可能紧接着还有一门课
+                CourseLiveUpdateManager.refresh(context)
+            }
+            CourseAlarmScheduler.ACTION_LIVE_DISMISSED -> {
+                CourseLiveUpdateManager.onDismissed(
+                    context,
+                    intent.getStringExtra(CourseAlarmScheduler.EXTRA_LIVE_KEY).orEmpty()
+                )
+            }
+            CourseAlarmScheduler.ACTION_LIVE_TICK -> {
+                // 每分钟静默刷新进度，让进度条与倒计时保持一致
+                CourseLiveUpdateManager.refresh(context)
             }
             Intent.ACTION_BOOT_COMPLETED,
             CourseAlarmScheduler.ACTION_BOOT_COMPLETED_RESCHEDULE -> {

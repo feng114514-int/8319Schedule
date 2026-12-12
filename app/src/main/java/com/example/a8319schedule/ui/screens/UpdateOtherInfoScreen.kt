@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a8319schedule.ui.components.liquidGlassFrame
 import com.example.a8319schedule.data.OtherInfoImporter
 import com.example.a8319schedule.viewmodel.ScheduleViewModel
 import kotlinx.coroutines.Dispatchers
@@ -125,27 +126,7 @@ fun UpdateOtherInfoScreen(
 
     // 选择页
     Scaffold(
-        topBar = {
-            Surface(modifier = Modifier.fillMaxWidth(), tonalElevation = 4.dp) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .padding(horizontal = 8.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回")
-                    }
-                    Text(
-                        text = "更新其它信息",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
+        
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -154,15 +135,13 @@ fun UpdateOtherInfoScreen(
                 .padding(16.dp)
         ) {
             // 当前课表提示
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .liquidGlassFrame(18.dp)
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
                     Icon(
                         Icons.Default.Info,
                         contentDescription = null,
@@ -183,7 +162,6 @@ fun UpdateOtherInfoScreen(
                         )
                     }
                 }
-            }
 
             Spacer(modifier = Modifier.height(20.dp))
 
@@ -247,21 +225,14 @@ private fun OtherInfoOptionCard(
     primaryColor: Color,
     onClick: () -> Unit
 ) {
-    Surface(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp
+            .liquidGlassFrame(18.dp)
+            .clickable { onClick() }
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -288,6 +259,5 @@ private fun OtherInfoOptionCard(
                     .size(20.dp)
                     .graphicsLayer { rotationZ = 180f }
             )
-        }
     }
 }

@@ -58,18 +58,7 @@ fun ScheduleSettingsScreen(
     
     var showDatePicker by remember { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            HyperOSScreenTopBar(
-                title = "课表设置",
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回")
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
+    Scaffold(    ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()

@@ -34,18 +34,7 @@ fun WidgetSettingsScreen(
 ) {
     val context = LocalContext.current
     
-    Scaffold(
-        topBar = {
-            HyperOSScreenTopBar(
-                title = "桌面小部件设置",
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回")
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
+    Scaffold(    ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()

@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -38,8 +39,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.OnBackPressedCallback
+import com.example.a8319schedule.ui.components.liquidGlassFrame
 import com.example.a8319schedule.data.Course
 import com.example.a8319schedule.data.ScheduleInfo
 import com.example.a8319schedule.data.ScheduleSettingsManager
@@ -51,6 +54,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.*
+
+private enum class ImportPage { ROOT, SCHOOL, WEBVIEW, SETTINGS }
 
 @Composable
 fun ImportScreen(
@@ -67,9 +72,7 @@ fun ImportScreen(
     var parseResult by remember { mutableStateOf<TimetableParser.ParseResult?>(null) }
     var isLoading by remember { mutableStateOf(false) }
     var showResultDialog by remember { mutableStateOf(false) }
-    var showWebView by remember { mutableStateOf(false) }
-    var showSchoolSelection by remember { mutableStateOf(false) }
-    var showImportSettings by remember { mutableStateOf(false) }
+    var page by remember { mutableStateOf(ImportPage.ROOT) }
     var importSettingsScheduleId by remember { mutableStateOf(0L) }
     var importSettingsScheduleName by remember { mutableStateOf("") }
     var importSettingsIsNewSchedule by remember { mutableStateOf(false) }
@@ -90,6 +93,23 @@ fun ImportScreen(
     val schedules by scheduleViewModel.schedules.collectAsState()
     val activeSchedule by scheduleViewModel.activeSchedule.collectAsState()
     val activeScheduleId by scheduleViewModel.activeScheduleId.collectAsState()
+
+    // 系统返回键在导入流程内逐页返回，回到首页才退出导入
+    BackHandler(enabled = page != ImportPage.ROOT) {
+        when (page) {
+            ImportPage.SETTINGS -> {
+                page = ImportPage.ROOT
+                pendingExamHtml = null
+                pendingExamXnxqid = ""
+                pendingPlanHtml = null
+                pendingAllPlanHtml = null
+                pendingScoreHtml = null
+                pendingWeekHtml = null
+                onNavigateBack()
+            }
+            else -> page = ImportPage.ROOT
+        }
+    }
 
     val fileLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -125,83 +145,35 @@ fun ImportScreen(
                     importSettingsScheduleName = ""
                     importSettingsIsNewSchedule = false
                     showResultDialog = false
-                    showImportSettings = true
+                    page = ImportPage.SETTINGS
                 }
             }
         )
     }
 
-    if (showSchoolSelection) {
-        SchoolSelectionScreen(
-            onNavigateBack = { showSchoolSelection = false },
-            onNavigateToWebViewImport = { url, parserType ->
-                webViewUrl = url
-                webViewParserType = parserType
-                showSchoolSelection = false
-                showWebView = true
+    AnimatedContent(
+        targetState = page,
+        transitionSpec = {
+            if (targetState.ordinal > initialState.ordinal) {
+                // 进入下一级：新页面从右滑入，父页面原地淡出，不做同级左移
+                (slideInHorizontally(tween(320)) { it } + fadeIn(tween(220))) togetherWith
+                    fadeOut(tween(160))
+            } else {
+                // 返回上一级：当前页向右滑出，父页面原地淡入
+                fadeIn(tween(200)) togetherWith
+                    (slideOutHorizontally(tween(300)) { it } + fadeOut(tween(180)))
             }
-        )
-        return
-    }
-
-    if (showWebView) {
-        WebViewImportScreen(
-            onNavigateBack = { showWebView = false },
-            onImportSuccess = { text ->
-                isLoading = true
-                scope.launch {
-                    try {
-                        // 从合并 JSON 中提取考试安排数据
-                        val jsonObj = try { org.json.JSONObject(text) } catch (e: Exception) { null }
-                        val examHtml = jsonObj?.optString("examHtml", "") ?: ""
-                        val examXnxqid = jsonObj?.optString("xnxqid", "") ?: ""
-                        pendingExamHtml = if (examHtml.isNotEmpty()) examHtml else null
-                        pendingExamXnxqid = examXnxqid
-                        val planHtml = jsonObj?.optString("planHtml", "") ?: ""
-                        pendingPlanHtml = if (planHtml.isNotEmpty()) planHtml else null
-                        val allPlanHtml = jsonObj?.optString("allPlanHtml", "") ?: ""
-                        pendingAllPlanHtml = if (allPlanHtml.isNotEmpty()) allPlanHtml else null
-                        val scoreHtml = jsonObj?.optString("scoreHtml", "") ?: ""
-                        pendingScoreHtml = if (scoreHtml.isNotEmpty()) scoreHtml else null
-                        // 教学周历（用于自动识别开学日期）
-                        val weekHtml = jsonObj?.optString("weekHtml", "") ?: ""
-                        pendingWeekHtml = if (weekHtml.isNotEmpty()) weekHtml else null
-
-                        val result = parseScheduleJson(text)
-                        if (result != null) {
-                            parseResult = result
-                            isLoading = false
-                            showWebView = false
-                            importSettingsScheduleId = 0L
-                            importSettingsScheduleName = ""
-                            importSettingsIsNewSchedule = false
-                            showImportSettings = true
-                        } else {
-                            Toast.makeText(context, "解析失败: 未能解析课程数据", Toast.LENGTH_LONG).show()
-                            isLoading = false
-                            showWebView = false
-                        }
-                    } catch (e: Exception) {
-                        Toast.makeText(context, "解析失败: ${e.message}", Toast.LENGTH_LONG).show()
-                        isLoading = false
-                        showWebView = false
-                    }
-                }
-            },
-            initialUrl = webViewUrl,
-            parserType = webViewParserType
-        )
-        return
-    }
-
+        },
+        label = "importPage"
+    ) { targetPage ->
+        when (targetPage) {
+            ImportPage.ROOT -> {
     Scaffold(
         topBar = {
             HyperOSScreenTopBar(
                 title = "导入课表",
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回")
-                    }
+
                 }
             )
         }
@@ -291,7 +263,7 @@ fun ImportScreen(
                         title = "在线导入（推荐）",
                         description = "登录教务系统直接导入",
                         onClick = {
-                            showSchoolSelection = true
+                            page = ImportPage.SCHOOL
                         }
                     )
                     
@@ -340,32 +312,101 @@ fun ImportScreen(
         }
     }
     
-    if (showImportSettings && parseResult != null) {
-        SimpleImportSettingsScreen(
-            viewModel = viewModel,
-            scheduleViewModel = scheduleViewModel,
-            settingsManager = settingsManager,
-            parseResult = parseResult!!,
-            scheduleId = importSettingsScheduleId,
-            scheduleName = importSettingsScheduleName,
-            isNewSchedule = importSettingsIsNewSchedule,
-            examHtml = pendingExamHtml,
-            examXnxqid = pendingExamXnxqid,
-            planHtml = pendingPlanHtml,
-            allPlanHtml = pendingAllPlanHtml,
-            scoreHtml = pendingScoreHtml,
-            weekHtml = pendingWeekHtml,
-            onNavigateBack = {
-                showImportSettings = false
-                pendingExamHtml = null
-                pendingExamXnxqid = ""
-                pendingPlanHtml = null
-                pendingAllPlanHtml = null
-                pendingScoreHtml = null
-                pendingWeekHtml = null
-                onNavigateBack()
             }
-        )
+
+            ImportPage.SCHOOL -> SchoolSelectionScreen(
+                onNavigateBack = { page = ImportPage.ROOT },
+                onNavigateToWebViewImport = { url, parserType ->
+                    webViewUrl = url
+                    webViewParserType = parserType
+                    page = ImportPage.WEBVIEW
+                }
+            )
+
+            ImportPage.WEBVIEW -> WebViewImportScreen(
+                onNavigateBack = { page = ImportPage.ROOT },
+                onImportSuccess = { text ->
+                    isLoading = true
+                    scope.launch {
+                        try {
+                            // 从合并 JSON 中提取考试安排数据
+                            val jsonObj = try {
+                                org.json.JSONObject(text)
+                            } catch (e: Exception) {
+                                null
+                            }
+                            val examHtml = jsonObj?.optString("examHtml", "") ?: ""
+                            val examXnxqid = jsonObj?.optString("xnxqid", "") ?: ""
+                            pendingExamHtml = if (examHtml.isNotEmpty()) examHtml else null
+                            pendingExamXnxqid = examXnxqid
+                            val planHtml = jsonObj?.optString("planHtml", "") ?: ""
+                            pendingPlanHtml = if (planHtml.isNotEmpty()) planHtml else null
+                            val allPlanHtml = jsonObj?.optString("allPlanHtml", "") ?: ""
+                            pendingAllPlanHtml = if (allPlanHtml.isNotEmpty()) allPlanHtml else null
+                            val scoreHtml = jsonObj?.optString("scoreHtml", "") ?: ""
+                            pendingScoreHtml = if (scoreHtml.isNotEmpty()) scoreHtml else null
+                            val weekHtml = jsonObj?.optString("weekHtml", "") ?: ""
+                            pendingWeekHtml = if (weekHtml.isNotEmpty()) weekHtml else null
+
+                            val result = parseScheduleJson(text)
+                            if (result != null) {
+                                parseResult = result
+                                isLoading = false
+                                importSettingsScheduleId = 0L
+                                importSettingsScheduleName = ""
+                                importSettingsIsNewSchedule = false
+                                page = ImportPage.SETTINGS
+                            } else {
+                                Toast.makeText(
+                                    context, "解析失败: 未能解析课程数据", Toast.LENGTH_LONG
+                                ).show()
+                                isLoading = false
+                                page = ImportPage.ROOT
+                            }
+                        } catch (e: Exception) {
+                            Toast.makeText(
+                                context, "解析失败: ${e.message}", Toast.LENGTH_LONG
+                            ).show()
+                            isLoading = false
+                            page = ImportPage.ROOT
+                        }
+                    }
+                },
+                initialUrl = webViewUrl,
+                parserType = webViewParserType
+            )
+
+            ImportPage.SETTINGS -> {
+                val result = parseResult
+                if (result != null) {
+                    SimpleImportSettingsScreen(
+                        viewModel = viewModel,
+                        scheduleViewModel = scheduleViewModel,
+                        settingsManager = settingsManager,
+                        parseResult = result,
+                        scheduleId = importSettingsScheduleId,
+                        scheduleName = importSettingsScheduleName,
+                        isNewSchedule = importSettingsIsNewSchedule,
+                        examHtml = pendingExamHtml,
+                        examXnxqid = pendingExamXnxqid,
+                        planHtml = pendingPlanHtml,
+                        allPlanHtml = pendingAllPlanHtml,
+                        scoreHtml = pendingScoreHtml,
+                        weekHtml = pendingWeekHtml,
+                        onNavigateBack = {
+                            page = ImportPage.ROOT
+                            pendingExamHtml = null
+                            pendingExamXnxqid = ""
+                            pendingPlanHtml = null
+                            pendingAllPlanHtml = null
+                            pendingScoreHtml = null
+                            pendingWeekHtml = null
+                            onNavigateBack()
+                        }
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -375,25 +416,20 @@ fun HyperOSScreenTopBar(
     navigationIcon: @Composable (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
-    Surface(modifier = Modifier.fillMaxWidth(), tonalElevation = 4.dp) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (navigationIcon != null) {
-                navigationIcon()
-            }
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(1f)
-            )
-            Row { actions() }
-        }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 8.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.weight(1f)
+        )
+        Row { actions() }
     }
 }
 
@@ -404,22 +440,15 @@ private fun ImportMethodCard(
     description: String,
     onClick: () -> Unit
 ) {
-    Surface(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(80.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp
+            .liquidGlassFrame(18.dp)
+            .clickable { onClick() }
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -465,7 +494,6 @@ private fun ImportMethodCard(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.graphicsLayer { rotationZ = 180f }
             )
-        }
     }
 }
 

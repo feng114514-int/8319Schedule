@@ -103,6 +103,8 @@ android {
 }
 
 dependencies {
+    implementation("io.coil-kt:coil-compose:2.7.0")
+
     // Miuix - 小米 HyperOS 风格组件库
     implementation("top.yukonga.miuix.kmp:miuix-ui:0.9.0")
 
@@ -134,6 +136,13 @@ dependencies {
     // OkHttp（用于HTTP请求）
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.squareup.okhttp3:okhttp-sse:4.12.0")
+
+    // 扫码签到：CameraX 预览 + ZXing 解码
+    implementation("androidx.camera:camera-core:1.4.1")
+    implementation("androidx.camera:camera-camera2:1.4.1")
+    implementation("androidx.camera:camera-lifecycle:1.4.1")
+    implementation("androidx.camera:camera-view:1.4.1")
+    implementation("com.google.zxing:core:3.5.3")
     // DataStore（用于保存设置）
     implementation("androidx.datastore:datastore-preferences:1.0.0")
     

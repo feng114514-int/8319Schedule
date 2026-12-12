@@ -23,17 +23,23 @@ object CourseAlarmScheduler {
     // 请求码基础值
     private const val REQUEST_BASE_COURSE = 10000   // 上课提醒
     private const val REQUEST_BASE_DAILY = 20000    // 每日摘要
+    private const val REQUEST_BASE_LIVE = 30000     // 实时通知（开始/结束）
 
     // Action
     const val ACTION_COURSE_REMINDER = "com.example.a8319schedule.COURSE_REMINDER"
     const val ACTION_DAILY_SUMMARY = "com.example.a8319schedule.DAILY_SUMMARY"
     const val ACTION_BOOT_COMPLETED_RESCHEDULE = "com.example.a8319schedule.BOOT_RESCHEDULE"
+    const val ACTION_LIVE_START = "com.example.a8319schedule.COURSE_LIVE_START"
+    const val ACTION_LIVE_END = "com.example.a8319schedule.COURSE_LIVE_END"
+    const val ACTION_LIVE_DISMISSED = "com.example.a8319schedule.COURSE_LIVE_DISMISSED"
+    const val ACTION_LIVE_TICK = "com.example.a8319schedule.COURSE_LIVE_TICK"
 
     // Extra keys
     const val EXTRA_COURSE_NAME = "course_name"
     const val EXTRA_COURSE_CLASSROOM = "course_classroom"
     const val EXTRA_COURSE_PERIOD = "course_period"
     const val EXTRA_COURSE_TIME = "course_time"
+    const val EXTRA_LIVE_KEY = "live_key"
 
     /**
      * 重新调度所有闹钟（启动时、设置变更时调用）
@@ -55,7 +61,13 @@ object CourseAlarmScheduler {
                         notifSettings.dailySummaryMinute
                     )
                 }
-                Log.d(TAG, "闹钟重新调度完成：上课提醒=${notifSettings.courseReminderEnabled}，每日摘要=${notifSettings.dailySummaryEnabled}")
+                if (notifSettings.courseLiveUpdateEnabled) {
+                    scheduleCourseLiveUpdates(context)
+                }
+                // 立即对齐一次当前状态：正在上课就发布，否则撤下
+                CourseLiveUpdateManager.refresh(context)
+                Log.d(TAG, "闹钟重新调度完成：上课提醒=${notifSettings.courseReminderEnabled}，" +
+                        "每日摘要=${notifSettings.dailySummaryEnabled}，实时通知=${notifSettings.courseLiveUpdateEnabled}")
             } catch (e: Exception) {
                 Log.e(TAG, "重新调度闹钟失败", e)
             }
@@ -87,6 +99,18 @@ object CourseAlarmScheduler {
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
         )
         dailyPending?.let { alarmManager.cancel(it) }
+        // 取消实时通知的开始/结束闹钟（今天 + 明天，每天最多 20 节课）
+        for (i in 0 until 40) {
+            val intent = Intent(context, CourseAlarmReceiver::class.java).apply {
+                action = if (i % 2 == 0) ACTION_LIVE_START else ACTION_LIVE_END
+            }
+            val pending = PendingIntent.getBroadcast(
+                context, REQUEST_BASE_LIVE + i, intent,
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+            )
+            pending?.let { alarmManager.cancel(it) }
+        }
+        CourseLiveUpdateManager.cancelTicker(context)
     }
 
     /**
@@ -164,6 +188,101 @@ object CourseAlarmScheduler {
                 }
             }
         }
+    }
+
+    /**
+     * 注册今天和明天的实时通知闹钟：上课开始时发布，下课时撤下。
+     * 倒计时由系统渲染，无需每分钟唤醒。
+     */
+    private suspend fun scheduleCourseLiveUpdates(context: Context) {
+        val db = CourseDatabase.getDatabase(context)
+        val scheduleInfoDao = db.scheduleInfoDao()
+        val courseDao = db.courseDao()
+        val activeSchedule = scheduleInfoDao.getActiveSchedule()
+        val activeScheduleId = activeSchedule?.id ?: 1L
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+        for (dayOffset in 0..1) {
+            val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_MONTH, dayOffset) }
+            val javaDayOfWeek = cal.get(Calendar.DAY_OF_WEEK)
+            val ourDayOfWeek = if (javaDayOfWeek == Calendar.SUNDAY) 7 else javaDayOfWeek - 1
+            val targetWeek = WeekCalculator.calculateWeekForDateForSchedule(cal.timeInMillis, activeSchedule)
+
+            val courses = courseDao.getCoursesByScheduleIdAndDay(activeScheduleId, ourDayOfWeek).first()
+                .filter { it.weekNumber == targetWeek }
+                .sortedBy { it.startPeriod }
+
+            courses.forEachIndexed { index, course ->
+                if (index > 9) return@forEachIndexed
+                val startSlot = CourseScheduleTimes.fullSchedule[course.startPeriod] ?: return@forEachIndexed
+                val endSlot = CourseScheduleTimes.fullSchedule[course.endPeriod] ?: return@forEachIndexed
+
+                val startCal = Calendar.getInstance().apply {
+                    set(Calendar.HOUR_OF_DAY, startSlot.startHour)
+                    set(Calendar.MINUTE, startSlot.startMinute)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                    if (dayOffset == 1) add(Calendar.DAY_OF_MONTH, 1)
+                }
+                val endCal = Calendar.getInstance().apply {
+                    set(Calendar.HOUR_OF_DAY, endSlot.endHour)
+                    set(Calendar.MINUTE, endSlot.endMinute)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                    if (dayOffset == 1) add(Calendar.DAY_OF_MONTH, 1)
+                }
+
+                val dateTag = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US)
+                    .format(startCal.time)
+                val key = course.courseInstanceId.ifBlank {
+                    "${course.name}|${course.dayOfWeek}|${course.startPeriod}|${course.endPeriod}"
+                } + "@" + dateTag
+                val requestBase = REQUEST_BASE_LIVE + dayOffset * 20 + index * 2
+                val now = System.currentTimeMillis()
+
+                if (startCal.timeInMillis > now) {
+                    scheduleLiveAlarm(
+                        context, alarmManager, startCal.timeInMillis, requestBase,
+                        ACTION_LIVE_START, course, key
+                    )
+                }
+                if (endCal.timeInMillis > now) {
+                    scheduleLiveAlarm(
+                        context, alarmManager, endCal.timeInMillis, requestBase + 1,
+                        ACTION_LIVE_END, course, key
+                    )
+                }
+            }
+        }
+    }
+
+    private fun scheduleLiveAlarm(
+        context: Context,
+        alarmManager: AlarmManager,
+        triggerAt: Long,
+        requestCode: Int,
+        action: String,
+        course: Course,
+        key: String
+    ) {
+        val intent = Intent(context, CourseAlarmReceiver::class.java).apply {
+            this.action = action
+            putExtra(EXTRA_COURSE_NAME, course.name)
+            putExtra(EXTRA_COURSE_CLASSROOM, course.classroom)
+            putExtra(EXTRA_COURSE_PERIOD, "${course.startPeriod}-${course.endPeriod}")
+            putExtra(EXTRA_COURSE_TIME, CourseScheduleTimes.getTimeRangeText(course.startPeriod, course.endPeriod))
+            putExtra(EXTRA_LIVE_KEY, key)
+        }
+        val pending = PendingIntent.getBroadcast(
+            context, requestCode, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        try {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+        } catch (e: SecurityException) {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+        }
+        Log.d(TAG, "注册实时通知闹钟：${course.name} $action at ${java.util.Date(triggerAt)}")
     }
 
     /**

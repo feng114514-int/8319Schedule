@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.example.a8319schedule.CourseAlarmScheduler
+import com.example.a8319schedule.CourseLiveUpdateManager
 import com.example.a8319schedule.data.NotificationSettings
 import com.example.a8319schedule.data.NotificationSettingsManager
 import com.example.a8319schedule.data.ScheduleSettingsManager
@@ -164,18 +165,7 @@ fun NotificationSettingsScreen(
     var showReminderPicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            HyperOSScreenTopBar(
-                title = "通知设置",
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
+    Scaffold(    ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier
@@ -635,6 +625,64 @@ fun NotificationSettingsScreen(
                                 }
                             }
                         }
+                    }
+                }
+
+                // ===== 上课实时通知 =====
+                Text(
+                    text = "上课实时通知",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+
+                HyperOSCard(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Default.Schedule,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "上课实时通知",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "上课期间在通知栏顶部、锁屏与状态栏胶囊中显示进度和倒计时（Android 16+）",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = settings.courseLiveUpdateEnabled,
+                            onCheckedChange = { enabled ->
+                                scope.launch {
+                                    settingsManager.updateSettings(
+                                        settings.copy(courseLiveUpdateEnabled = enabled)
+                                    )
+                                    CourseAlarmScheduler.rescheduleAll(context)
+                                    if (!enabled) CourseLiveUpdateManager.cancel(context)
+                                }
+                            }
+                        )
                     }
                 }
 

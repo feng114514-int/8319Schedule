@@ -18,7 +18,8 @@ data class NotificationSettings(
     val reminderMinutesBefore: Int = 15,              // 提前多少分钟提醒
     val dailySummaryEnabled: Boolean = false,         // 每日课表摘要开关
     val dailySummaryHour: Int = 7,                    // 每日摘要推送时间（小时）
-    val dailySummaryMinute: Int = 0                   // 每日摘要推送时间（分钟）
+    val dailySummaryMinute: Int = 0,                  // 每日摘要推送时间（分钟）
+    val courseLiveUpdateEnabled: Boolean = true       // 上课实时通知（Live Updates）
 )
 
 private val Context.notifDataStore: DataStore<Preferences> by preferencesDataStore(name = "notification_settings")
@@ -31,6 +32,7 @@ class NotificationSettingsManager(private val ctx: Context) {
         private val KEY_DAILY_SUMMARY_ENABLED = booleanPreferencesKey("daily_summary_enabled")
         private val KEY_DAILY_SUMMARY_HOUR = intPreferencesKey("daily_summary_hour")
         private val KEY_DAILY_SUMMARY_MINUTE = intPreferencesKey("daily_summary_minute")
+        private val KEY_COURSE_LIVE_UPDATE_ENABLED = booleanPreferencesKey("course_live_update_enabled")
     }
 
     val settings: Flow<NotificationSettings> = ctx.notifDataStore.data.map { prefs ->
@@ -39,7 +41,8 @@ class NotificationSettingsManager(private val ctx: Context) {
             reminderMinutesBefore = prefs[KEY_REMINDER_MINUTES_BEFORE] ?: 15,
             dailySummaryEnabled = prefs[KEY_DAILY_SUMMARY_ENABLED] ?: false,
             dailySummaryHour = prefs[KEY_DAILY_SUMMARY_HOUR] ?: 7,
-            dailySummaryMinute = prefs[KEY_DAILY_SUMMARY_MINUTE] ?: 0
+            dailySummaryMinute = prefs[KEY_DAILY_SUMMARY_MINUTE] ?: 0,
+            courseLiveUpdateEnabled = prefs[KEY_COURSE_LIVE_UPDATE_ENABLED] ?: true
         )
     }
 
@@ -50,6 +53,7 @@ class NotificationSettingsManager(private val ctx: Context) {
             prefs[KEY_DAILY_SUMMARY_ENABLED] = newSettings.dailySummaryEnabled
             prefs[KEY_DAILY_SUMMARY_HOUR] = newSettings.dailySummaryHour
             prefs[KEY_DAILY_SUMMARY_MINUTE] = newSettings.dailySummaryMinute
+            prefs[KEY_COURSE_LIVE_UPDATE_ENABLED] = newSettings.courseLiveUpdateEnabled
         }
     }
 }

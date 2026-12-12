@@ -1,10 +1,21 @@
 package com.example.a8319schedule.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -14,10 +25,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -28,14 +38,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.delay
+import com.example.a8319schedule.ui.components.LiquidGlassTabs
+import com.example.a8319schedule.ui.components.LiquidTabItem
 import com.example.a8319schedule.data.TrainingPlan
 import com.example.a8319schedule.data.TrainingPlanAll
 import com.example.a8319schedule.viewmodel.TrainingPlanViewModel
 import top.yukonga.miuix.kmp.basic.*
+
+private val TrainingPlanContentTopPadding = 124.dp
 
 @Composable
 fun TrainingPlanScreen(
@@ -52,93 +68,79 @@ fun TrainingPlanScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(bgColor)
+            .statusBarsPadding()
     ) {
-        // 顶部导航栏 - 与 MyScreen 统一的 HyperOS 风格
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            tonalElevation = 0.dp
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 8.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onNavigateBack) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "返回",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
+            AnimatedContent(
+                targetState = selectedTab,
+                transitionSpec = {
+                    if (targetState > initialState) {
+                        (slideInHorizontally(
+                            animationSpec = tween(
+                                320,
+                                easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+                            )
+                        ) { it } + fadeIn(tween(240)))
+                            .togetherWith(
+                                slideOutHorizontally(
+                                    animationSpec = tween(
+                                        280,
+                                        easing = CubicBezierEasing(0.4f, 0f, 1f, 1f)
+                                    )
+                                ) { -it } + fadeOut(tween(200))
+                            )
+                    } else {
+                        (slideInHorizontally(
+                            animationSpec = tween(
+                                320,
+                                easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+                            )
+                        ) { -it } + fadeIn(tween(240)))
+                            .togetherWith(
+                                slideOutHorizontally(
+                                    animationSpec = tween(
+                                        280,
+                                        easing = CubicBezierEasing(0.4f, 0f, 1f, 1f)
+                                    )
+                                ) { it } + fadeOut(tween(200))
+                            )
+                    }
+                },
+                modifier = Modifier.fillMaxSize(),
+                label = "planTabSlide"
+            ) { tab ->
+                when (tab) {
+                    0 -> ExecutionPlanContent(plans = plans, primaryColor = primaryColor)
+                    else -> AllPlansContent(allPlans = allPlans, primaryColor = primaryColor)
                 }
-                Text(
-                    text = "培养方案",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f)
-                )
             }
-        }
 
-        // 二级菜单 Tab 切换：执行计划 / 所有培养方案
-        TabRow(
-            selectedTabIndex = selectedTab,
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = primaryColor
-        ) {
-            Tab(
-                selected = selectedTab == 0,
-                onClick = { selectedTab = 0 },
-                text = { Text("执行计划") }
+            LiquidGlassTabs(
+                items = listOf(
+                    LiquidTabItem("执行计划"),
+                    LiquidTabItem("所有培养方案")
+                ),
+                selectedIndex = selectedTab,
+                onSelect = { selectedTab = it },
+                accentColor = primaryColor,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 60.dp
+                    )
             )
-            Tab(
-                selected = selectedTab == 1,
-                onClick = { selectedTab = 1 },
-                text = { Text("所有培养方案") }
-            )
-        }
-
-        when (selectedTab) {
-            0 -> ExecutionPlanContent(plans = plans, primaryColor = primaryColor)
-            1 -> AllPlansContent(allPlans = allPlans, primaryColor = primaryColor)
         }
     }
 }
 
 @Composable
 private fun ExecutionPlanContent(plans: List<TrainingPlan>, primaryColor: Color) {
-    if (plans.isEmpty()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(32.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(
-                    Icons.Default.MenuBook,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                    modifier = Modifier.size(64.dp)
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = "暂无培养方案",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "导入课表时会自动获取培养方案",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                )
-            }
-        }
-        return
-    }
-
     // 按学期分组
     val grouped = plans.groupBy { it.semester }
     val totalCourses = plans.size
@@ -146,40 +148,119 @@ private fun ExecutionPlanContent(plans: List<TrainingPlan>, primaryColor: Color)
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = TrainingPlanContentTopPadding,
+            bottom = 16.dp
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // 统计卡片
         item {
-            HyperOSCard(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.defaultColors(
-                    color = primaryColor.copy(alpha = 0.1f)
-                )
-            ) {
-                Row(
+            StaggeredItem(0) {
+                HyperOSCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.defaultColors(
+                        color = primaryColor.copy(alpha = 0.1f)
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        StatItem(value = "$totalCourses", label = "课程", primaryColor = primaryColor)
+                        StatItem(value = formatCredit(totalCredits), label = "总学分", primaryColor = primaryColor)
+                        StatItem(value = "${grouped.size}", label = "学期", primaryColor = primaryColor)
+                    }
+                }
+            }
+        }
+
+        var staggerIndex = 1
+
+        if (plans.isEmpty()) {
+            item {
+                StaggeredItem(1) {
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(20.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly
+                        .padding(vertical = 36.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    StatItem(value = "$totalCourses", label = "课程", primaryColor = primaryColor)
-                    StatItem(value = formatCredit(totalCredits), label = "总学分", primaryColor = primaryColor)
-                    StatItem(value = "${grouped.size}", label = "学期", primaryColor = primaryColor)
+                    Icon(
+                        Icons.Default.MenuBook,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                        modifier = Modifier.size(56.dp)
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text(
+                        text = "暂无培养方案",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "导入课表时会自动获取培养方案",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                    )
+                }
                 }
             }
         }
 
         // 按学期分组展示
         grouped.forEach { (semester, semesterPlans) ->
+            val headerIndex = staggerIndex++
             item {
-                SemesterHeader(semester = semester, count = semesterPlans.size, primaryColor = primaryColor)
+                StaggeredItem(headerIndex) {
+                    SemesterHeader(
+                        semester = semester,
+                        count = semesterPlans.size,
+                        primaryColor = primaryColor
+                    )
+                }
             }
-            items(semesterPlans, key = { it.id }) { plan ->
-                PlanCard(plan = plan, primaryColor = primaryColor)
+            val startIndex = staggerIndex
+            staggerIndex += semesterPlans.size
+            itemsIndexed(semesterPlans, key = { _, plan -> plan.id }) { index, plan ->
+                StaggeredItem(startIndex + index) {
+                    PlanCard(plan = plan, primaryColor = primaryColor)
+                }
             }
         }
         item { Spacer(modifier = Modifier.height(80.dp)) }
+    }
+}
+
+@Composable
+private fun StaggeredItem(
+    index: Int,
+    content: @Composable () -> Unit
+) {
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay((index.coerceAtMost(10) * 42).toLong())
+        visible = true
+    }
+    val progress by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = tween(300, easing = FastOutSlowInEasing),
+        label = "staggerCard"
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                alpha = progress
+                translationY = (1f - progress) * 26.dp.toPx()
+            }
+    ) {
+        content()
     }
 }
 
@@ -325,37 +406,6 @@ private fun PlanTag(text: String) {
  */
 @Composable
 private fun AllPlansContent(allPlans: List<TrainingPlanAll>, primaryColor: Color) {
-    if (allPlans.isEmpty()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(32.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(
-                    Icons.Default.MenuBook,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                    modifier = Modifier.size(64.dp)
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = "暂无课程设置",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "导入课表时会自动获取培养方案",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                )
-            }
-        }
-        return
-    }
-
     // 分组方式：system=按课程体系 / semester=按开课学期
     var groupMode by remember { mutableStateOf("system") }
     // 筛选：all=全部 / required=必修 / optional=选修
@@ -391,142 +441,141 @@ private fun AllPlansContent(allPlans: List<TrainingPlanAll>, primaryColor: Color
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = TrainingPlanContentTopPadding,
+            bottom = 16.dp
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // 统计卡片
         item {
-            HyperOSCard(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.defaultColors(
-                    color = primaryColor.copy(alpha = 0.1f)
-                )
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(20.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly
+            StaggeredItem(0) {
+                HyperOSCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.defaultColors(
+                        color = primaryColor.copy(alpha = 0.1f)
+                    )
                 ) {
-                    StatItem(value = "$totalCourses", label = "课程", primaryColor = primaryColor)
-                    StatItem(value = formatCredit(totalCredits), label = "总学分", primaryColor = primaryColor)
-                    StatItem(value = "$requiredCount", label = "必修", primaryColor = primaryColor)
-                    StatItem(value = "$optionalCount", label = "选修", primaryColor = primaryColor)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        StatItem(value = "$totalCourses", label = "课程", primaryColor = primaryColor)
+                        StatItem(value = formatCredit(totalCredits), label = "总学分", primaryColor = primaryColor)
+                        StatItem(value = "$requiredCount", label = "必修", primaryColor = primaryColor)
+                        StatItem(value = "$optionalCount", label = "选修", primaryColor = primaryColor)
+                    }
                 }
             }
         }
 
         // 分组方式切换
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                SegmentOption(
-                    text = "按课程体系",
-                    selected = groupMode == "system",
-                    primaryColor = primaryColor,
-                    modifier = Modifier.weight(1f)
-                ) { groupMode = "system" }
-                SegmentOption(
-                    text = "按开课学期",
-                    selected = groupMode == "semester",
-                    primaryColor = primaryColor,
-                    modifier = Modifier.weight(1f)
-                ) { groupMode = "semester" }
+            StaggeredItem(1) {
+                LiquidGlassTabs(
+                    items = listOf(
+                        LiquidTabItem("按课程体系"),
+                        LiquidTabItem("按开课学期")
+                    ),
+                    selectedIndex = if (groupMode == "system") 0 else 1,
+                    onSelect = { index ->
+                        groupMode = if (index == 0) "system" else "semester"
+                    },
+                    accentColor = primaryColor
+                )
             }
         }
 
         // 筛选
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FilterOption(text = "全部", selected = filter == "all", primaryColor = primaryColor) { filter = "all" }
-                FilterOption(text = "必修", selected = filter == "required", primaryColor = primaryColor) { filter = "required" }
-                FilterOption(text = "选修", selected = filter == "optional", primaryColor = primaryColor) { filter = "optional" }
+            StaggeredItem(2) {
+                LiquidGlassTabs(
+                    items = listOf(
+                        LiquidTabItem("全部"),
+                        LiquidTabItem("必修"),
+                        LiquidTabItem("选修")
+                    ),
+                    selectedIndex = when (filter) {
+                        "required" -> 1
+                        "optional" -> 2
+                        else -> 0
+                    },
+                    onSelect = { index ->
+                        filter = when (index) {
+                            1 -> "required"
+                            2 -> "optional"
+                            else -> "all"
+                        }
+                    },
+                    accentColor = primaryColor
+                )
             }
         }
 
+        var staggerIndex = 3
+
         if (grouped.isEmpty()) {
+            val emptyIndex = staggerIndex++
             item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "当前筛选下无课程",
-                        color = onSurfaceVariant
-                    )
+                StaggeredItem(emptyIndex) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        if (allPlans.isEmpty()) {
+                            Icon(
+                                Icons.Default.MenuBook,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                                modifier = Modifier.size(56.dp)
+                            )
+                            Spacer(modifier = Modifier.height(14.dp))
+                        }
+                        Text(
+                            text = if (allPlans.isEmpty()) "暂无课程设置" else "当前筛选下无课程",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = onSurfaceVariant
+                        )
+                        if (allPlans.isEmpty()) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "导入课表时会自动获取培养方案",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = onSurfaceVariant.copy(alpha = 0.7f)
+                            )
+                        }
+                    }
                 }
             }
         } else {
             grouped.forEach { (title, list) ->
-                item { AllPlanGroupHeader(title = title, plans = list, groupMode = groupMode, primaryColor = primaryColor) }
-                items(list, key = { it.id }) { plan ->
-                    AllPlanCard(plan = plan, primaryColor = primaryColor)
+                val headerIndex = staggerIndex++
+                item {
+                    StaggeredItem(headerIndex) {
+                        AllPlanGroupHeader(
+                            title = title,
+                            plans = list,
+                            groupMode = groupMode,
+                            primaryColor = primaryColor
+                        )
+                    }
+                }
+                val startIndex = staggerIndex
+                staggerIndex += list.size
+                itemsIndexed(list, key = { _, plan -> plan.id }) { index, plan ->
+                    StaggeredItem(startIndex + index) {
+                        AllPlanCard(plan = plan, primaryColor = primaryColor)
+                    }
                 }
             }
         }
         item { Spacer(modifier = Modifier.height(80.dp)) }
-    }
-}
-
-@Composable
-private fun SegmentOption(
-    text: String,
-    selected: Boolean,
-    primaryColor: Color,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Surface(
-        modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .clickable { onClick() },
-        color = if (selected) primaryColor else MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(12.dp),
-        tonalElevation = if (selected) 0.dp else 1.dp
-    ) {
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = text,
-                fontSize = 14.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(vertical = 12.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun FilterOption(
-    text: String,
-    selected: Boolean,
-    primaryColor: Color,
-    onClick: () -> Unit
-) {
-    Surface(
-        modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .clickable { onClick() },
-        color = if (selected) primaryColor.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-        shape = RoundedCornerShape(20.dp)
-    ) {
-        Text(
-            text = text,
-            fontSize = 13.sp,
-            fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
-            color = if (selected) primaryColor else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-        )
     }
 }
 

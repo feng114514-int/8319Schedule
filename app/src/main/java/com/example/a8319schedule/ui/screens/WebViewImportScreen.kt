@@ -406,13 +406,7 @@ fun WebViewImportScreen(
                         .padding(horizontal = 8.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "返回",
-                            tint = hyperOnSurface
-                        )
-                    }
+
                     
                     Text(
                         text = pageTitle,

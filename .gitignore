@@ -24,3 +24,13 @@ hs_err_pid*.log
 /app/release/
 /app/miui/
 /app/standard/
+
+# 本地调试/抓包产物（可能含登录态、课程信息或个人信息）
+/cookies.txt
+/all2.txt
+/wl6.txt
+/*.html
+/*.png
+/backup/
+/tools/
+/start_emulator.bat

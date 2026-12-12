@@ -8,10 +8,28 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
+import com.example.a8319schedule.ui.components.GlassFormCard
+import com.example.a8319schedule.ui.components.LiquidGlassTabs
+import com.example.a8319schedule.ui.components.LiquidTabItem
+import com.example.a8319schedule.ui.components.SectionLabel
+import com.example.a8319schedule.ui.theme.StudioAccent
+import com.example.a8319schedule.ui.theme.StudioInk
+import com.example.a8319schedule.ui.theme.StudioMuted
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,7 +46,6 @@ import com.example.a8319schedule.viewmodel.ScheduleViewModel
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
-import top.yukonga.miuix.kmp.basic.*
 
 @Composable
 fun ExportScreen(
@@ -38,32 +55,44 @@ fun ExportScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    
-    val semesterSettings by settingsManager.settings.collectAsState(initial = com.example.a8319schedule.data.SemesterSettings(0, 0, emptyList()))
+
+    val semesterSettings by settingsManager.settings.collectAsState(
+        initial = com.example.a8319schedule.data.SemesterSettings(0, 0, emptyList())
+    )
     val activeSchedule by viewModel.activeSchedule.collectAsState()
-    
+    val allCourses by viewModel.allCourses.collectAsState()
+
     var reminderMinutes by remember { mutableStateOf(15) }
     var startWeek by remember { mutableStateOf(1) }
     var endWeek by remember { mutableStateOf(20) }
     var exportAllWeeks by remember { mutableStateOf(true) }
     var calendarName by remember { mutableStateOf("课程表") }
-    
-    val allCourses by viewModel.allCourses.collectAsState()
-    
+
+    val reminderOptions = remember {
+        listOf(
+            "不提醒" to 0,
+            "5 分钟" to 5,
+            "10 分钟" to 10,
+            "15 分钟" to 15,
+            "30 分钟" to 30
+        )
+    }
+    val reminderIndex = reminderOptions
+        .indexOfFirst { it.second == reminderMinutes }
+        .coerceAtLeast(0)
+
     val fileLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/calendar"),
         onResult = { uri ->
             if (uri != null) {
                 scope.launch {
                     try {
-                        // Bug修复：使用ScheduleInfo.startDate（数据库）而非SemesterSettings.startDate（DataStore）
-                        // 课表页面/小部件都使用ScheduleInfo.startDate，导出也必须一致
                         val startDateMillis = if (activeSchedule != null && activeSchedule!!.startDate > 0) {
                             activeSchedule!!.startDate
                         } else {
                             WeekCalculator.getDefaultStartDate()
                         }
-                        
+
                         val icsContent = generateIcsContent(
                             courses = allCourses,
                             startDateMillis = startDateMillis,
@@ -71,14 +100,14 @@ fun ExportScreen(
                             reminderMinutes = reminderMinutes,
                             startWeek = if (exportAllWeeks) null else startWeek,
                             endWeek = if (exportAllWeeks) null else endWeek,
-                            calendarName = calendarName
+                            calendarName = calendarName.ifBlank { "课程表" }
                         )
-                        
+
                         context.contentResolver.openOutputStream(uri)?.use { outputStream ->
                             outputStream.write(icsContent.toByteArray())
                             outputStream.flush()
                         }
-                        
+
                         Toast.makeText(context, "导出成功！", Toast.LENGTH_SHORT).show()
                     } catch (e: Exception) {
                         Toast.makeText(context, "导出失败: ${e.message}", Toast.LENGTH_SHORT).show()
@@ -88,245 +117,262 @@ fun ExportScreen(
         }
     )
 
-    Scaffold(
-        topBar = {
-            HyperOSScreenTopBar(
-                title = "导出课表",
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回")
-                    }
-                }
+    val onPrimary = MaterialTheme.colorScheme.onPrimary
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Text(
+                text = "导出课表",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = StudioInk
             )
+            Text(
+                text = "生成 .ics 日历文件，导入系统日历或常用日历应用",
+                fontSize = 11.sp,
+                color = StudioMuted,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+            Spacer(Modifier.height(4.dp))
         }
-    ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            item {
-                HyperOSCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                    ) {
-                        Text(
-                            text = "导出格式",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        
-                        Spacer(modifier = Modifier.height(12.dp))
-                        
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { }
-                                .padding(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("日历格式 (.ics)", fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                                Text(
-                                    text = "可导入到手机日历、Google Calendar、Outlook等",
-                                    fontSize = 12.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            RadioButton(
-                                selected = true,
-                                onClick = { }
-                            )
-                        }
-                    }
-                }
-            }
-            
-            item {
-                HyperOSCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                    ) {
-                        Text(
-                            text = "日历设置",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        
-                        Spacer(modifier = Modifier.height(12.dp))
-                        
-                        TextField(
-                            value = calendarName,
-                            onValueChange = { calendarName = it },
-                            label = "日历名称",
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            cornerRadius = 12.dp
-                        )
-                        
-                        Spacer(modifier = Modifier.height(12.dp))
-                        
-                        Text("提醒时间", fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                        Spacer(modifier = Modifier.height(8.dp))
-                        
-                        val reminderOptions = listOf(
-                            "不提醒" to 0,
-                            "上课前5分钟" to 5,
-                            "上课前10分钟" to 10,
-                            "上课前15分钟" to 15,
-                            "上课前30分钟" to 30
-                        )
-                        
-                        reminderOptions.forEach { (label, minutes) ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .clickable { reminderMinutes = minutes }
-                                    .padding(vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(
-                                    selected = reminderMinutes == minutes,
-                                    onClick = { reminderMinutes = minutes }
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(label, fontSize = 14.sp)
-                            }
-                        }
-                    }
-                }
-            }
-            
-            item {
-                HyperOSCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                    ) {
-                        Text(
-                            text = "周次范围",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        
-                        Spacer(modifier = Modifier.height(12.dp))
-                        
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable { exportAllWeeks = true }
-                                .padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = exportAllWeeks,
-                                onClick = { exportAllWeeks = true }
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("导出所有周次", fontSize = 14.sp)
-                        }
-                        
-                        Spacer(modifier = Modifier.height(8.dp))
-                        
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable { exportAllWeeks = false }
-                                .padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = !exportAllWeeks,
-                                onClick = { exportAllWeeks = false }
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("指定周次范围", fontSize = 14.sp)
-                        }
-                        
-                        if (!exportAllWeeks) {
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text("从", fontSize = 14.sp)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                TextField(
-                                    value = startWeek.toString(),
-                                    onValueChange = { 
-                                        startWeek = it.toIntOrNull() ?: 1
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                    singleLine = true,
-                                    cornerRadius = 8.dp
-                                )
-                                Spacer(modifier = Modifier.width(16.dp))
-                                Text("至", fontSize = 14.sp)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                TextField(
-                                    value = endWeek.toString(),
-                                    onValueChange = { 
-                                        endWeek = it.toIntOrNull() ?: 20
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                    singleLine = true,
-                                    cornerRadius = 8.dp
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            
-            item {
-                Spacer(modifier = Modifier.height(8.dp))
-                
-                Button(
-                    onClick = {
-                        val fileName = "$calendarName.ics"
-                        fileLauncher.launch(fileName)
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    cornerRadius = 12.dp
-                ) {
-                    Text(
-                        text = "导出课表",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-                
-                Spacer(modifier = Modifier.height(8.dp))
-                
-                Box(
+
+        item {
+            GlassFormCard {
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Box(
+                        modifier = Modifier
+                            .size(46.dp)
+                            .clip(CircleShape)
+                            .background(StudioAccent.copy(alpha = 0.12f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CalendarMonth,
+                            contentDescription = null,
+                            tint = StudioAccent,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = activeSchedule?.name ?: "当前课表",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = StudioInk
+                        )
+                        Text(
+                            text = "${allCourses.size} 门课程",
+                            fontSize = 11.sp,
+                            color = StudioMuted
+                        )
+                    }
                     Text(
-                        text = "共 ${allCourses.size} 门课程",
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = "ICS",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = StudioAccent
                     )
                 }
             }
+        }
+
+        item {
+            GlassFormCard {
+                SectionLabel("导出格式")
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "日历格式（.ics）",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = StudioInk
+                        )
+                        Text(
+                            text = "可导入系统日历、Google Calendar、Outlook 等",
+                            fontSize = 11.sp,
+                            color = StudioMuted,
+                            modifier = Modifier.padding(top = 2.dp)
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        tint = StudioAccent,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+            }
+        }
+
+        item {
+            GlassFormCard {
+                SectionLabel("日历设置")
+                Spacer(Modifier.height(10.dp))
+                GlassInput(
+                    value = calendarName,
+                    onValueChange = { calendarName = it },
+                    label = "日历名称"
+                )
+                Spacer(Modifier.height(16.dp))
+                SectionLabel("课前提醒")
+                Spacer(Modifier.height(8.dp))
+                LiquidGlassTabs(
+                    items = reminderOptions.map { LiquidTabItem(it.first) },
+                    selectedIndex = reminderIndex,
+                    onSelect = { reminderMinutes = reminderOptions[it].second },
+                    accentColor = StudioAccent
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "导出的日历会在课前按此时间提醒",
+                    fontSize = 10.sp,
+                    color = StudioMuted
+                )
+            }
+        }
+
+        item {
+            GlassFormCard {
+                SectionLabel("导出范围")
+                Spacer(Modifier.height(8.dp))
+                LiquidGlassTabs(
+                    items = listOf(
+                        LiquidTabItem("所有周次"),
+                        LiquidTabItem("指定周次")
+                    ),
+                    selectedIndex = if (exportAllWeeks) 0 else 1,
+                    onSelect = { exportAllWeeks = it == 0 },
+                    accentColor = StudioAccent
+                )
+                if (!exportAllWeeks) {
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        GlassInput(
+                            value = startWeek.toString(),
+                            onValueChange = { value ->
+                                value.toIntOrNull()?.let {
+                                    startWeek = it.coerceIn(1, 20)
+                                }
+                            },
+                            label = "起始周",
+                            modifier = Modifier.weight(1f),
+                            keyboardType = KeyboardType.Number
+                        )
+                        GlassInput(
+                            value = endWeek.toString(),
+                            onValueChange = { value ->
+                                value.toIntOrNull()?.let {
+                                    endWeek = it.coerceIn(1, 20)
+                                }
+                            },
+                            label = "结束周",
+                            modifier = Modifier.weight(1f),
+                            keyboardType = KeyboardType.Number
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "仅导出该范围内的课程",
+                        fontSize = 10.sp,
+                        color = StudioMuted
+                    )
+                }
+            }
+        }
+
+        item {
+            Spacer(Modifier.height(4.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(StudioAccent)
+                    .clickable {
+                        val fileName = "${calendarName.ifBlank { "课程表" }}.ics"
+                        fileLauncher.launch(fileName)
+                    }
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Save,
+                    contentDescription = null,
+                    tint = onPrimary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = "导出课表",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = onPrimary
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "共 ${allCourses.size} 门课程 · " +
+                        if (exportAllWeeks) "所有周次" else "第 $startWeek - $endWeek 周",
+                    fontSize = 11.sp,
+                    color = StudioMuted
+                )
+            }
+            Spacer(Modifier.height(24.dp))
         }
     }
+}
+
+@Composable
+private fun GlassInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    keyboardType: KeyboardType = KeyboardType.Text
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        modifier = modifier.fillMaxWidth(),
+        singleLine = true,
+        shape = RoundedCornerShape(14.dp),
+        textStyle = MaterialTheme.typography.bodyLarge,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = StudioInk,
+            unfocusedTextColor = StudioInk,
+            focusedBorderColor = StudioAccent,
+            unfocusedBorderColor = Color.White.copy(alpha = 0.45f),
+            focusedLabelColor = StudioAccent,
+            unfocusedLabelColor = StudioMuted,
+            cursorColor = StudioAccent,
+            focusedContainerColor = Color.White.copy(alpha = 0.18f),
+            unfocusedContainerColor = Color.White.copy(alpha = 0.10f)
+        )
+    )
 }
 
 fun generateIcsContent(

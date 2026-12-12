@@ -1,30 +1,66 @@
 package com.example.a8319schedule.ui.screens
 
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.a8319schedule.data.Course
+import com.example.a8319schedule.data.CourseColors
+import com.example.a8319schedule.ui.components.AppBackgroundLayer
+import com.example.a8319schedule.ui.components.ColorPalette
+import com.example.a8319schedule.ui.components.StudioDialog
+import com.example.a8319schedule.ui.components.liquidGlassFrame
+import com.example.a8319schedule.ui.theme.StudioAccent
+import com.example.a8319schedule.ui.theme.StudioInk
+import com.example.a8319schedule.ui.theme.StudioInkSoft
+import com.example.a8319schedule.ui.theme.StudioMuted
+import com.example.a8319schedule.ui.theme.StudioPaper
 import com.example.a8319schedule.viewmodel.CourseViewModel
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditThisWeekCourseScreen(
     viewModel: CourseViewModel,
@@ -34,454 +70,564 @@ fun EditThisWeekCourseScreen(
     onNavigateBack: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
-    
+
     var course by remember { mutableStateOf<Course?>(null) }
-    
+
     var selectedDayOfWeek by remember { mutableStateOf(1) }
     var startPeriod by remember { mutableStateOf(1f) }
     var endPeriod by remember { mutableStateOf(2f) }
-    var classroom by remember { mutableStateOf("") }
-    var teacher by remember { mutableStateOf("") }
-    var courseName by remember { mutableStateOf("") }
-    var startWeek by remember { mutableStateOf(weekNumber) }
-    var endWeek by remember { mutableStateOf(weekNumber) }
-    
+    var courseName by remember { mutableStateOf(TextFieldValue("")) }
+    var teacher by remember { mutableStateOf(TextFieldValue("")) }
+    var classroom by remember { mutableStateOf(TextFieldValue("")) }
+
     var isEditingThisWeekOnly by remember { mutableStateOf(false) }
-    
-    // HyperOS 风格配色
-    val hyperBackground = Color(0xFFF5F5F5)
-    val hyperPrimary = Color(0xFF1A73E8)
-    val hyperSurface = Color.White
-    val hyperOnSurface = Color(0xFF1F1F1F)
-    val hyperOnSurfaceVariant = Color(0xFF757575)
-    val hyperPrimaryContainer = Color(0xFFE8F0FE)
-    val hyperError = Color(0xFFE53935)
-    
+    var selectedColor by remember { mutableStateOf(0xFF4CAF50L) }
+    val pickerHsv = remember {
+        FloatArray(3).also { android.graphics.Color.colorToHSV(selectedColor.toInt(), it) }
+    }
+    var pickerHue by remember { mutableFloatStateOf(pickerHsv[0]) }
+    var pickerSat by remember { mutableFloatStateOf(pickerHsv[1]) }
+    var pickerValue by remember { mutableFloatStateOf(pickerHsv[2]) }
+
+    var deleteDialogVisible by remember { mutableStateOf(false) }
+
     LaunchedEffect(courseInstanceId) {
         val currentCourse = viewModel.getCourseByInstanceId(courseInstanceId)
-        
-        course = currentCourse ?: if (courseId > 0) {
-            viewModel.getCourseById(courseId)
-        } else null
-        
+        course = currentCourse ?: if (courseId > 0) viewModel.getCourseById(courseId) else null
+
         course?.let {
             selectedDayOfWeek = it.dayOfWeek
             startPeriod = it.startPeriod.toFloat()
             endPeriod = it.endPeriod.toFloat()
-            classroom = it.classroom
-            teacher = it.teacher
-            courseName = it.name
-            
+            courseName = TextFieldValue(it.name)
+            teacher = TextFieldValue(it.teacher)
+            classroom = TextFieldValue(it.classroom)
             isEditingThisWeekOnly = true
-            startWeek = weekNumber
-            endWeek = weekNumber
+            selectedColor = it.color
+            android.graphics.Color.colorToHSV(it.color.toInt(), pickerHsv)
+            pickerHue = pickerHsv[0]
+            pickerSat = pickerHsv[1]
+            pickerValue = pickerHsv[2]
         }
     }
-    
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(hyperBackground)
-    ) {
+
+    val weekDayNames = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
+    val weekDayShort = listOf("一", "二", "三", "四", "五", "六", "日")
+    val currentDayName = weekDayNames.getOrNull(selectedDayOfWeek - 1).orEmpty()
+
+    val periodFootnote = run {
+        val startBig = ((startPeriod.toInt() - 1) / 2) + 1
+        val endBig = ((endPeriod.toInt() - 1) / 2) + 1
+        if (startBig == endBig) "对应大节 第 $startBig 节" else "对应大节 第 $startBig - $endBig 节"
+    }
+
+    fun saveCourse() {
+        scope.launch {
+            course?.let { original ->
+                if (isEditingThisWeekOnly) {
+                    updateSingleWeekCourse(
+                        viewModel, original, courseName.text, selectedDayOfWeek,
+                        startPeriod, endPeriod, classroom.text, teacher.text,
+                        weekNumber, selectedColor
+                    )
+                } else {
+                    updateAllWeeksCourses(
+                        viewModel, original, courseName.text,
+                        startPeriod, endPeriod, classroom.text, teacher.text,
+                        selectedColor
+                    )
+                }
+            }
+            onNavigateBack()
+        }
+    }
+
+    fun deleteCourse() {
+        scope.launch {
+            course?.let { original ->
+                if (isEditingThisWeekOnly) {
+                    viewModel.deleteCourse(original)
+                } else {
+                    deleteAllWeeksCourses(viewModel, original)
+                }
+                onNavigateBack()
+            }
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        AppBackgroundLayer()
+
         Column(modifier = Modifier.fillMaxSize()) {
-            // 顶部导航栏 - HyperOS 风格
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = hyperSurface,
-                tonalElevation = 0.dp,
-                shadowElevation = 2.dp
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(start = 20.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .padding(horizontal = 8.dp, vertical = 12.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "返回",
-                            tint = hyperOnSurface
-                        )
-                    }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "编辑课程",
-                            fontSize = 18.sp,
+                            fontSize = 25.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = hyperOnSurface
+                            color = StudioInk,
+                            letterSpacing = (-0.3).sp
                         )
                         Text(
-                            text = "第$weekNumber 周",
-                            fontSize = 13.sp,
-                            color = hyperOnSurfaceVariant
+                            text = if (isEditingThisWeekOnly) {
+                                "第 $weekNumber 周 · $currentDayName · 仅影响本周"
+                            } else {
+                                "所有周次 · 将同步修改这门课"
+                            },
+                            fontSize = 11.5.sp,
+                            color = StudioMuted,
+                            modifier = Modifier.padding(top = 3.dp)
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.12f))
+                            .border(1.dp, Color.White.copy(alpha = 0.38f), CircleShape)
+                            .clickable { onNavigateBack() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "关闭",
+                            tint = StudioInk,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
             }
-            
-            Column(
+
+            Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                    .fillMaxWidth()
+                    .weight(1f)
             ) {
-                // 课程基本信息卡片 - HyperOS 风格
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = hyperSurface,
-                    shape = RoundedCornerShape(16.dp),
-                    tonalElevation = 1.dp
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 62.dp, bottom = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .padding(20.dp)
-                            .animateContentSize()
-                    ) {
-                        Text(
-                            text = "课程信息",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = hyperOnSurface
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        
-                        // 课程名称
-                        OutlinedTextField(
+                    CourseEditorPreviewHero(
+                        name = courseName.text,
+                        teacher = teacher.text,
+                        classroom = classroom.text,
+                        dayOfWeek = selectedDayOfWeek,
+                        startWeek = if (isEditingThisWeekOnly) weekNumber else 1,
+                        endWeek = if (isEditingThisWeekOnly) weekNumber else 20,
+                        startPeriod = startPeriod.toInt(),
+                        endPeriod = endPeriod.toInt(),
+                        selectedColor = selectedColor,
+                        weekDayNames = weekDayNames
+                    )
+
+                    CourseEditorSection(index = "01", title = "基本信息") {
+                        CourseEditorField(
                             value = courseName,
                             onValueChange = { courseName = it },
-                            label = { Text("课程名称") },
+                            label = "课程名称",
+                            placeholder = "例如：高等数学",
+                            required = true
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Row(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = hyperPrimary,
-                                focusedLabelColor = hyperPrimary,
-                                unfocusedBorderColor = Color(0xFFE0E0E0),
-                                cursorColor = hyperPrimary
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                            singleLine = true
-                        )
-                        
-                        Spacer(modifier = Modifier.height(16.dp))
-                        
-                        // 星期选择
-                        Text(
-                            text = "上课星期",
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 14.sp,
-                            color = hyperOnSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        
-                        if (isEditingThisWeekOnly) {
-                            // 单独编辑本周模式
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                val days = listOf("一", "二", "三", "四", "五")
-                                days.forEachIndexed { index, day ->
-                                    val isSelected = selectedDayOfWeek == index + 1
-                                    Surface(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .clickable { selectedDayOfWeek = index + 1 },
-                                        color = if (isSelected) hyperPrimary else Color(0xFFF5F5F5),
-                                        shape = RoundedCornerShape(10.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier.padding(vertical = 10.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text(
-                                                "周$day",
-                                                fontSize = 13.sp,
-                                                fontWeight = FontWeight.Medium,
-                                                color = if (isSelected) Color.White else hyperOnSurface
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                            
-                            Spacer(modifier = Modifier.height(8.dp))
-                            
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                val days = listOf("六" to 6, "日" to 7)
-                                days.forEach { (day, dayIndex) ->
-                                    val isSelected = selectedDayOfWeek == dayIndex
-                                    Surface(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .clickable { selectedDayOfWeek = dayIndex },
-                                        color = if (isSelected) hyperPrimary else Color(0xFFF5F5F5),
-                                        shape = RoundedCornerShape(10.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier.padding(vertical = 10.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text(
-                                                "周$day",
-                                                fontSize = 13.sp,
-                                                fontWeight = FontWeight.Medium,
-                                                color = if (isSelected) Color.White else hyperOnSurface
-                                            )
-                                        }
-                                    }
-                                }
-                                Spacer(modifier = Modifier.weight(3f))
-                            }
-                        } else {
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                color = Color(0xFFF5F5F5),
-                                shape = RoundedCornerShape(10.dp)
-                            ) {
-                                Text(
-                                    text = "周${getDayOfWeekText(selectedDayOfWeek)}",
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = hyperPrimary,
-                                    modifier = Modifier.padding(16.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = "编辑所有周次时，星期几不可修改",
-                                fontSize = 12.sp,
-                                color = hyperOnSurfaceVariant
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            CourseEditorField(
+                                value = teacher,
+                                onValueChange = { teacher = it },
+                                label = "授课教师",
+                                placeholder = "教师姓名",
+                                modifier = Modifier.weight(1f)
+                            )
+                            CourseEditorField(
+                                value = classroom,
+                                onValueChange = { classroom = it },
+                                label = "上课地点",
+                                placeholder = "教学楼 101",
+                                modifier = Modifier.weight(1f)
                             )
                         }
-                        
-                        Spacer(modifier = Modifier.height(20.dp))
-                        
-                        // 节次选择
+                    }
+
+                    CourseEditorSection(index = "02", title = "时间安排") {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "上课节次",
+                                text = "上课星期",
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
-                                fontSize = 14.sp,
-                                color = hyperOnSurfaceVariant
+                                color = StudioInk
                             )
-                            Spacer(modifier = Modifier.weight(1f))
+                            Spacer(Modifier.weight(1f))
+                            if (isEditingThisWeekOnly) {
+                                Text(
+                                    text = currentDayName,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = StudioAccent
+                                )
+                            } else {
+                                CourseEditorValuePill(currentDayName)
+                            }
+                        }
+                        Spacer(Modifier.height(9.dp))
+                        if (isEditingThisWeekOnly) {
+                            CourseEditorDaySelector(
+                                selected = selectedDayOfWeek,
+                                onSelect = { selectedDayOfWeek = it },
+                                labels = weekDayShort
+                            )
+                        } else {
                             Text(
-                                text = "第${startPeriod.toInt()}-${endPeriod.toInt()}节",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = hyperPrimary
+                                text = "所有周次模式下每节课保持各自的星期不变",
+                                fontSize = 10.sp,
+                                color = StudioMuted
                             )
                         }
-                        Spacer(modifier = Modifier.height(12.dp))
-                        
-                        RangeSlider(
+
+                        Spacer(Modifier.height(16.dp))
+                        CourseEditorDivider()
+                        Spacer(Modifier.height(14.dp))
+
+                        CourseEditorRangeBlock(
+                            title = "上课节次",
+                            valueText = "第 ${startPeriod.toInt()} - ${endPeriod.toInt()} 节",
+                            startCaption = "1 节",
+                            endCaption = "10 节",
                             value = startPeriod..endPeriod,
                             onValueChange = { range ->
                                 startPeriod = range.start
                                 endPeriod = range.endInclusive
                             },
                             valueRange = 1f..10f,
-                            steps = 0,
-                            colors = SliderDefaults.colors(
-                                thumbColor = hyperPrimary,
-                                activeTrackColor = hyperPrimary,
-                                inactiveTrackColor = Color(0xFFE0E0E0)
-                            )
+                            steps = 8,
+                            footnote = periodFootnote
                         )
-                        
-                        Spacer(modifier = Modifier.height(20.dp))
-                        
-                        // 周次选择
-                        Text(
-                            text = "编辑范围",
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 14.sp,
-                            color = hyperOnSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            val isSelectedThisWeek = isEditingThisWeekOnly
-                            Surface(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .clickable { 
-                                        startWeek = weekNumber
-                                        endWeek = weekNumber
-                                        isEditingThisWeekOnly = true
-                                    },
-                                color = if (isSelectedThisWeek) hyperPrimaryContainer else Color(0xFFF5F5F5),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
+                    }
+
+                    CourseEditorSection(
+                        index = "03",
+                        title = "课程颜色",
+                        trailing = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Box(
-                                    modifier = Modifier.padding(12.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        "仅本周",
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        color = if (isSelectedThisWeek) hyperPrimary else hyperOnSurface
-                                    )
-                                }
-                            }
-                            
-                            val isSelectedAllWeeks = !isEditingThisWeekOnly
-                            Surface(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .clickable { 
-                                        startWeek = 1
-                                        endWeek = 20
-                                        isEditingThisWeekOnly = false
-                                    },
-                                color = if (isSelectedAllWeeks) hyperPrimaryContainer else Color(0xFFF5F5F5),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier.padding(12.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        "所有周次",
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        color = if (isSelectedAllWeeks) hyperPrimary else hyperOnSurface
-                                    )
-                                }
+                                    modifier = Modifier
+                                        .size(10.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(selectedColor))
+                                        .border(
+                                            1.dp,
+                                            Color.White.copy(alpha = 0.7f),
+                                            CircleShape
+                                        )
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = courseEditorColorHex(selectedColor),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    letterSpacing = 0.4.sp,
+                                    color = StudioMuted
+                                )
                             }
                         }
-                        
-                        Spacer(modifier = Modifier.height(20.dp))
-                        
-                        // 教师和地点
-                        OutlinedTextField(
-                            value = teacher,
-                            onValueChange = { teacher = it },
-                            label = { Text("授课教师") },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = hyperPrimary,
-                                focusedLabelColor = hyperPrimary,
-                                unfocusedBorderColor = Color(0xFFE0E0E0),
-                                cursorColor = hyperPrimary
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                            singleLine = true
+                    ) {
+                        ColorPalette(
+                            colors = CourseColors.PALETTE,
+                            selected = selectedColor,
+                            onSelect = { color ->
+                                selectedColor = color
+                                android.graphics.Color.colorToHSV(color.toInt(), pickerHsv)
+                                pickerHue = pickerHsv[0]
+                                pickerSat = pickerHsv[1]
+                                pickerValue = pickerHsv[2]
+                            }
                         )
-                        
-                        Spacer(modifier = Modifier.height(12.dp))
-                        
-                        OutlinedTextField(
-                            value = classroom,
-                            onValueChange = { classroom = it },
-                            label = { Text("上课地点") },
+
+                        Spacer(Modifier.height(16.dp))
+                        CourseEditorDivider()
+                        Spacer(Modifier.height(14.dp))
+
+                        Row(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = hyperPrimary,
-                                focusedLabelColor = hyperPrimary,
-                                unfocusedBorderColor = Color(0xFFE0E0E0),
-                                cursorColor = hyperPrimary
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                            singleLine = true
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "自定义调色",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = StudioInk
+                            )
+                            Spacer(Modifier.weight(1f))
+                            Text(
+                                text = "拖动取色",
+                                fontSize = 10.sp,
+                                color = StudioMuted
+                            )
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        HsvColorPicker(
+                            hue = pickerHue,
+                            saturation = pickerSat,
+                            brightness = pickerValue,
+                            onHueChange = { h ->
+                                pickerHue = h
+                                selectedColor = (Color.hsv(h, pickerSat, pickerValue)
+                                    .toArgb().toLong() and 0xFFFFFFFFL)
+                            },
+                            onSatValChange = { sat, value ->
+                                pickerSat = sat
+                                pickerValue = value
+                                selectedColor = (Color.hsv(pickerHue, sat, value)
+                                    .toArgb().toLong() and 0xFFFFFFFFL)
+                            },
+                            onFinished = {
+                                selectedColor = (Color.hsv(
+                                    pickerHue, pickerSat, pickerValue
+                                ).toArgb().toLong() and 0xFFFFFFFFL)
+                            },
+                            hint = "在方块或色相条上拖动，颜色会实时应用到课程"
+                        )
+                    }
+
+                    CourseEditorSection(index = "04", title = "课程操作") {
+                        CourseEditorActionRow(
+                            icon = Icons.Default.Delete,
+                            title = if (isEditingThisWeekOnly) {
+                                "删除本周的这门课"
+                            } else {
+                                "删除所有周次的这门课"
+                            },
+                            subtitle = if (isEditingThisWeekOnly) {
+                                "只移除第 $weekNumber 周的这节课"
+                            } else {
+                                "移除这门课在所有周次的安排"
+                            },
+                            danger = true,
+                            onClick = { deleteDialogVisible = true }
                         )
                     }
                 }
-                
-                // 操作按钮 - HyperOS 风格
+
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 4.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = onNavigateBack,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(52.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = hyperOnSurfaceVariant
-                            )
-                        ) {
-                            Text("取消", fontWeight = FontWeight.Medium)
-                        }
-                        
-                        Button(
-                            onClick = {
-                                scope.launch {
-                                    course?.let { original ->
-                                        if (isEditingThisWeekOnly) {
-                                            updateSingleWeekCourse(viewModel, original, courseName, selectedDayOfWeek, startPeriod, endPeriod, classroom, teacher, weekNumber)
-                                        } else {
-                                            updateAllWeeksCourses(viewModel, original, courseName, startPeriod, endPeriod, classroom, teacher)
-                                        }
-                                    }
-                                    onNavigateBack()
-                                }
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(52.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = hyperPrimary
-                            )
-                        ) {
-                            Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("保存", fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                    
-                    // 删除课程按钮
-                    OutlinedButton(
-                        onClick = {
-                            scope.launch {
-                                course?.let { original ->
-                                    if (isEditingThisWeekOnly) {
-                                        viewModel.deleteCourse(original)
-                                    } else {
-                                        deleteAllWeeksCourses(viewModel, original)
-                                    }
-                                    onNavigateBack()
-                                }
-                            }
-                        },
+                    EditScopeSelector(
+                        thisWeekOnly = isEditingThisWeekOnly,
+                        onSelect = { isEditingThisWeekOnly = it }
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .imePadding()
+                    .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .liquidGlassFrame(26.dp)
+                        .padding(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = hyperError
-                        )
+                            .weight(0.36f)
+                            .height(48.dp)
+                            .clip(RoundedCornerShape(50))
+                            .border(
+                                1.dp,
+                                Color.White.copy(alpha = 0.38f),
+                                RoundedCornerShape(50)
+                            )
+                            .clickable { onNavigateBack() },
+                        contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(if (isEditingThisWeekOnly) "删除本周的这门课" else "删除所有周次的这门课", fontWeight = FontWeight.Medium)
+                        Text(
+                            text = "取消",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = StudioInkSoft
+                        )
+                    }
+
+                    val canSave = courseName.text.isNotBlank() && course != null
+                    Row(
+                        modifier = Modifier
+                            .weight(0.64f)
+                            .height(48.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(
+                                if (canSave) StudioAccent
+                                else StudioAccent.copy(alpha = 0.35f)
+                            )
+                            .clickable(enabled = canSave) { saveCourse() }
+                            .padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(17.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = "保存修改",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White
+                        )
                     }
                 }
             }
         }
+    }
+
+    if (deleteDialogVisible) {
+        StudioDialog(
+            onDismiss = { deleteDialogVisible = false },
+            shape = RoundedCornerShape(26.dp),
+            backgroundColor = StudioPaper.copy(alpha = 0.97f),
+            overlayColor = MaterialTheme.colorScheme.error.copy(alpha = 0.05f),
+            borderColor = StudioInk.copy(alpha = 0.12f)
+        ) { closeWith ->
+            Text(
+                text = "删除课程",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = StudioInk
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = if (isEditingThisWeekOnly) {
+                    "确定要删除「${courseName.text.ifBlank { "该课程" }}」在第 $weekNumber 周的安排吗？此操作不可撤销。"
+                } else {
+                    "确定要删除「${courseName.text.ifBlank { "该课程" }}」在所有周次的安排吗？此操作不可撤销。"
+                },
+                fontSize = 13.sp,
+                lineHeight = 20.sp,
+                color = StudioInkSoft
+            )
+            Spacer(Modifier.height(20.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                CourseEditorDialogPill(
+                    text = "取消",
+                    filled = false,
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        closeWith { deleteDialogVisible = false }
+                    }
+                )
+                CourseEditorDialogPill(
+                    text = "删除",
+                    filled = true,
+                    danger = true,
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        closeWith {
+                            deleteDialogVisible = false
+                            deleteCourse()
+                        }
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EditScopeSelector(
+    thisWeekOnly: Boolean,
+    onSelect: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(50))
+            .background(Color.White.copy(alpha = 0.10f))
+            .border(
+                1.dp,
+                Color.White.copy(alpha = 0.26f),
+                RoundedCornerShape(50)
+            )
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        EditScopeOption(
+            text = "仅本周",
+            selected = thisWeekOnly,
+            modifier = Modifier.weight(1f),
+            onClick = { onSelect(true) }
+        )
+        EditScopeOption(
+            text = "所有周次",
+            selected = !thisWeekOnly,
+            modifier = Modifier.weight(1f),
+            onClick = { onSelect(false) }
+        )
+    }
+}
+
+@Composable
+private fun EditScopeOption(
+    text: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val background by animateColorAsState(
+        targetValue = if (selected) StudioAccent else Color.Transparent,
+        animationSpec = tween(200),
+        label = "editScopeBackground"
+    )
+    val foreground by animateColorAsState(
+        targetValue = if (selected) Color.White else StudioInkSoft,
+        animationSpec = tween(200),
+        label = "editScopeForeground"
+    )
+    Box(
+        modifier = modifier
+            .height(36.dp)
+            .clip(RoundedCornerShape(50))
+            .background(background)
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            color = foreground
+        )
     }
 }
 
@@ -494,20 +640,21 @@ private suspend fun updateSingleWeekCourse(
     endPeriod: Float,
     classroom: String,
     teacher: String,
-    weekNumber: Int
+    weekNumber: Int,
+    color: Long
 ) {
     val effectiveInstanceId = if (original.courseInstanceId.isNotEmpty()) {
         original.courseInstanceId
     } else {
         java.util.UUID.randomUUID().toString()
     }
-    
+
     val effectiveGroupId = if (original.courseGroupId.isNotEmpty()) {
         original.courseGroupId
     } else {
         "${original.name}_${original.teacher}_${original.classroom}_${original.startPeriod}"
     }
-    
+
     val updatedCourse = original.copy(
         name = name,
         dayOfWeek = dayOfWeek,
@@ -516,11 +663,11 @@ private suspend fun updateSingleWeekCourse(
         weekNumber = weekNumber,
         classroom = classroom,
         teacher = teacher,
-        color = original.color,
+        color = color,
         courseGroupId = effectiveGroupId,
         courseInstanceId = effectiveInstanceId
     )
-    
+
     viewModel.updateCourse(updatedCourse)
 }
 
@@ -531,7 +678,8 @@ private suspend fun updateAllWeeksCourses(
     startPeriod: Float,
     endPeriod: Float,
     classroom: String,
-    teacher: String
+    teacher: String,
+    color: Long
 ) {
     val effectiveGroupId = if (original.courseGroupId.isNotEmpty()) {
         original.courseGroupId
@@ -541,12 +689,12 @@ private suspend fun updateAllWeeksCourses(
         viewModel.updateCourse(updatedOriginal)
         newGroupId
     }
-    
+
     var groupCourses = viewModel.getCoursesByGroupId(effectiveGroupId)
-    
+
     if (groupCourses.isEmpty()) {
         groupCourses = viewModel.getSimilarCourses(original)
-        
+
         if (groupCourses.isNotEmpty()) {
             val updatedSimilarCourses = groupCourses.map { course ->
                 course.copy(courseGroupId = effectiveGroupId)
@@ -554,9 +702,9 @@ private suspend fun updateAllWeeksCourses(
             viewModel.updateCourses(updatedSimilarCourses)
         }
     }
-    
+
     groupCourses = viewModel.getCoursesByGroupId(effectiveGroupId)
-    
+
     if (groupCourses.isNotEmpty()) {
         val updatedCourses = groupCourses.map { similar ->
             similar.copy(
@@ -566,11 +714,12 @@ private suspend fun updateAllWeeksCourses(
                 endPeriod = endPeriod.toInt(),
                 classroom = classroom,
                 teacher = teacher,
-                weekNumber = similar.weekNumber
+                weekNumber = similar.weekNumber,
+                color = color
             )
         }
         viewModel.updateCourses(updatedCourses)
-        
+
         kotlinx.coroutines.delay(300)
     }
 }
@@ -581,20 +730,7 @@ private suspend fun deleteAllWeeksCourses(viewModel: CourseViewModel, original: 
     } else {
         "${original.name}_${original.teacher}_${original.classroom}_${original.startPeriod}"
     }
-    
+
     val groupCourses = viewModel.getCoursesByGroupId(effectiveGroupId)
     viewModel.deleteCourses(groupCourses)
-}
-
-private fun getDayOfWeekText(dayOfWeek: Int): String {
-    return when (dayOfWeek) {
-        1 -> "一"
-        2 -> "二"
-        3 -> "三"
-        4 -> "四"
-        5 -> "五"
-        6 -> "六"
-        7 -> "日"
-        else -> "一"
-    }
 }

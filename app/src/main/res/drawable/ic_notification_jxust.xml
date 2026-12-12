@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 江西理工大学校徽（单色简化版：双圆环 + 鼎形标志），用于通知小图标 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="201.334"
+    android:viewportHeight="201.334">
+    <path
+        android:pathData="M100.667,6 a94.667,94.667 0 1,1 -0.001,0 z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="10"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M100.667,14 a86.667,86.667 0 1,1 -0.001,0 z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="7"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M100.667,32 a68.667,68.667 0 1,1 -0.001,0 z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="6"
+        android:fillColor="#00000000" />
+    <group android:translateX="-308.561" android:translateY="-181.063">
+        <path
+            android:pathData="M374.429,238.539h70.485v6.2H413.979v73.2h-7.4v-73.2H374.429v-6.2ZM438.2,252.566s-9.565-1.633-12.413,3.268-.611,14.094-2.239,22.875-7.936,7.557-7.936,7.557v7.762c2.645,0,8.14-2.655,8.14-2.655-1.22,17.156,14.651,31.656,14.651,31.656l11.193.2s-10.58-7.761-15.668-19.812-2.646-26.959-2.85-33.7a30.933,30.933,0,0,1,1.22-10.621l5.9-.41v-6.127Zm-56.572,0v6.127l5.9.41a30.915,30.915,0,0,1,1.221,10.621c-.2,6.739,2.238,21.647-2.849,33.7s-15.67,19.812-15.67,19.812l11.194-.2s15.872-14.5,14.651-31.656c0,0,5.5,2.655,8.14,2.655v-7.762s-6.309,1.225-7.937-7.557.612-17.974-2.238-22.875S381.624,252.566,381.624,252.566Z"
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd" />
+    </group>
+</vector>

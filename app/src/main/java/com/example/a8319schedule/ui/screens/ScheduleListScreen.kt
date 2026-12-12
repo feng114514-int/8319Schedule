@@ -53,9 +53,7 @@ fun ScheduleListScreen(
             HyperOSScreenTopBar(
                 title = "课表管理",
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回")
-                    }
+
                 },
                 actions = {
                     IconButton(onClick = { showCreateDialog = true }) {

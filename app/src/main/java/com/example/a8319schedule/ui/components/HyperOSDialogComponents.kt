@@ -2,17 +2,21 @@ package com.example.a8319schedule.ui.components
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
@@ -30,19 +34,22 @@ import top.yukonga.miuix.kmp.basic.*
 /**
  * HyperOS 风格对话框卡片
  */
+import com.example.a8319schedule.ui.theme.AppThemeManager
+import com.example.a8319schedule.ui.theme.StudioCard
+
 @Composable
 fun HyperOSDialogCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Card(
-        modifier = modifier,
-        cornerRadius = 24.dp,
-        colors = CardDefaults.defaultColors(
-            color = MaterialTheme.colorScheme.surface
-        )
-    ) {
-        Column(content = content)
+    Box(modifier = modifier.liquidGlassFrame(24.dp)) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 24.dp,
+            colors = CardDefaults.defaultColors(color = StudioCard.copy(alpha = 0.88f))
+        ) {
+            Column(content = content)
+        }
     }
 }
 
@@ -105,6 +112,7 @@ fun HyperOSAlertDialog(
     confirmText: String = "确定",
     onConfirm: () -> Unit,
     dismissText: String? = "取消",
+    confirmColors: ButtonColors? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     if (visible) {
@@ -116,6 +124,13 @@ fun HyperOSAlertDialog(
             )
         ) {
             val configuration = LocalConfiguration.current
+            val themeSettings by AppThemeManager.settings.collectAsState()
+            WaterRefractionHost(
+                enabled = themeSettings.waterRefraction,
+                intensity = themeSettings.waterIntensity,
+                rainEnabled = false,
+                fillMaxSize = false
+            ) {
             HyperOSDialogCard(
                 modifier = Modifier.width(configuration.screenWidthDp.dp * 0.85f)
             ) {
@@ -151,12 +166,19 @@ fun HyperOSAlertDialog(
                         }
                         HyperOSDialogButton(
                             onClick = onConfirm,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            colors = confirmColors ?: ButtonColors(
+                                color = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                disabledColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                                disabledContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f)
+                            )
                         ) {
                             Text(confirmText)
                         }
                     }
                 }
+            }
             }
         }
     }

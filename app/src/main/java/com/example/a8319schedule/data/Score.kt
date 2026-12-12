@@ -31,4 +31,10 @@ data class Score(
     val courseAttribute: String,   // 课程属性
     val courseNature: String,      // 课程性质
     val courseCategory: String     // 课程类别
-)
+) {
+    /** 是否是公选课：这类课不计入平均绩点 */
+    fun isPublicElective(): Boolean {
+        val text = "$courseAttribute $courseNature $courseCategory"
+        return text.contains("公选")
+    }
+}

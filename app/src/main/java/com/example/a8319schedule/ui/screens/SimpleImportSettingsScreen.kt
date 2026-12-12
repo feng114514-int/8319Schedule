@@ -116,13 +116,7 @@ fun SimpleImportSettingsScreen(
                         .padding(horizontal = 8.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "返回",
-                            tint = hyperOnSurface
-                        )
-                    }
+
                     Text(
                         text = "课表设置",
                         fontSize = 18.sp,

@@ -119,9 +119,7 @@ fun AIVisionImportScreen(
             HyperOSScreenTopBar(
                 title = "AI识课表",
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
-                    }
+
                 }
             )
         }

@@ -14,8 +14,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -39,6 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a8319schedule.ui.components.LiquidGlassTabs
+import com.example.a8319schedule.ui.components.LiquidTabItem
 import com.example.a8319schedule.data.Score
 import com.example.a8319schedule.viewmodel.ScoreViewModel
 import top.yukonga.miuix.kmp.basic.*
@@ -58,34 +58,10 @@ fun ScoreListScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(bgColor)
+            .statusBarsPadding()
     ) {
         // 顶部导航栏
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            tonalElevation = 0.dp
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 8.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onNavigateBack) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "返回",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                Text(
-                    text = "成绩查询",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
+        
 
         if (scores.isEmpty()) {
             // 空状态
@@ -117,22 +93,16 @@ fun ScoreListScreen(
                 }
             }
         } else {
-            TabRow(
-                selectedTabIndex = selectedTab,
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = primaryColor
-            ) {
-                Tab(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    text = { Text("成绩列表") }
-                )
-                Tab(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    text = { Text("成绩可视化") }
-                )
-            }
+            LiquidGlassTabs(
+                items = listOf(
+                    LiquidTabItem("成绩列表"),
+                    LiquidTabItem("成绩可视化")
+                ),
+                selectedIndex = selectedTab,
+                onSelect = { selectedTab = it },
+                accentColor = primaryColor,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
 
             when (selectedTab) {
                 0 -> ScoreListTab(scores = scores, primaryColor = primaryColor)
@@ -148,9 +118,11 @@ private fun ScoreListTab(scores: List<Score>, primaryColor: Color) {
     val totalCredit = scores
         .filter { it.score.toDoubleOrNull()?.let { v -> v >= 60 } == true }
         .mapNotNull { it.credit.toDoubleOrNull() }.sum()
+    // 公选课不计入平均绩点（教务系统的算法同样排除公选）
+    val gpaScores = scores.filterNot { it.isPublicElective() }
     val weightedGpa = run {
-        val totalWeight = scores.mapNotNull { it.credit.toDoubleOrNull() }.sum()
-        val totalPoint = scores.mapNotNull { s ->
+        val totalWeight = gpaScores.mapNotNull { it.credit.toDoubleOrNull() }.sum()
+        val totalPoint = gpaScores.mapNotNull { s ->
             s.gradePoint.toDoubleOrNull()?.let { gp ->
                 s.credit.toDoubleOrNull()?.let { c -> gp * c }
             }
@@ -187,8 +159,9 @@ private fun ScoreListTab(scores: List<Score>, primaryColor: Color) {
                     courseCount = semesterScores.size,
                     semesterCredit = semesterScores.mapNotNull { it.credit.toDoubleOrNull() }.sum(),
                     semesterGpa = run {
-                        val tw = semesterScores.mapNotNull { it.credit.toDoubleOrNull() }.sum()
-                        val tp = semesterScores.mapNotNull { s ->
+                        val gpaOnly = semesterScores.filterNot { it.isPublicElective() }
+                        val tw = gpaOnly.mapNotNull { it.credit.toDoubleOrNull() }.sum()
+                        val tp = gpaOnly.mapNotNull { s ->
                             s.gradePoint.toDoubleOrNull()?.let { gp ->
                                 s.credit.toDoubleOrNull()?.let { c -> gp * c }
                             }
