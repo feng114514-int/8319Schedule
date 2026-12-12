@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import com.example.a8319schedule.data.CacheCleaner
 import com.example.a8319schedule.ui.components.GlassFormCard
 import com.example.a8319schedule.ui.components.SectionLabel
+import com.example.a8319schedule.ui.components.UpdateCheckCard
 import com.example.a8319schedule.ui.theme.StudioAccent
 import com.example.a8319schedule.ui.theme.StudioInk
 import com.example.a8319schedule.ui.theme.StudioLine
@@ -149,6 +150,9 @@ fun SettingsHubScreen(
                     onClick = onOpenUpdateAnnouncements
                 )
             }
+
+            SectionLabel("版本")
+            UpdateCheckCard()
 
             SectionLabel("存储")
             GlassFormCard {

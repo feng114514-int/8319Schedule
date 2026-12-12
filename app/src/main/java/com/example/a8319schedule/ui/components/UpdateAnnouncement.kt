@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.example.a8319schedule.data.AppVersion
 import com.example.a8319schedule.ui.theme.AppThemeManager
 import com.example.a8319schedule.ui.theme.StudioAccent
 import com.example.a8319schedule.ui.theme.StudioBlue
@@ -136,6 +137,34 @@ private val Announcement230 = UpdateAnnouncement(
     group = "1137435565"
 )
 
+private val Announcement231 = UpdateAnnouncement(
+    version = AppVersion.CURRENT,
+    subtitle = "感谢使用江理课程表",
+    sections = listOf(
+        UpdateAnnouncementSection(
+            title = "新增",
+            items = listOf(
+                "设置页新增检测更新",
+                "支持应用内下载并安装更新",
+                "支持 Gitee 与 GitHub 更新源"
+            ),
+            tone = UpdateSectionTone.ACCENT
+        ),
+        UpdateAnnouncementSection(
+            title = "修复",
+            items = listOf(
+                "画中画只在视频播放器页面生效",
+                "离开视频页后不再误进入小窗",
+                "更新弹窗背面内容透出"
+            ),
+            tone = UpdateSectionTone.BLUE
+        )
+    ),
+    footer = "",
+    date = "2026/12/13",
+    group = "1137435565"
+)
+
 private val Announcement222 = UpdateAnnouncement(
     version = "2.2.2",
     subtitle = "感谢使用江理课程表",
@@ -161,7 +190,7 @@ private val Announcement222 = UpdateAnnouncement(
     group = "1137435565"
 )
 
-val UpdateAnnouncementHistory = listOf(Announcement230, Announcement222, Announcement221, Announcement220)
+val UpdateAnnouncementHistory = listOf(Announcement231, Announcement230, Announcement222, Announcement221, Announcement220)
 
 val CurrentUpdateAnnouncement = UpdateAnnouncementHistory.first()
 

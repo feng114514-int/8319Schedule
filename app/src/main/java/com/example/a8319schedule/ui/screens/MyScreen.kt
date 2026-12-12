@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a8319schedule.data.AppVersion
 import com.example.a8319schedule.ui.components.CurrentUpdateAnnouncement
 import com.example.a8319schedule.ui.components.AppText
 import com.example.a8319schedule.ui.components.AppTextTone
@@ -94,7 +95,7 @@ fun MyScreen(
             item {
                 HyperOSProfileCard(
                     appName = "江理课程表",
-                    version = "v${CurrentUpdateAnnouncement.version}",
+                    version = "v${AppVersion.CURRENT}",
                     slogan = "志存高远，责任为先",
                     primaryColor = primaryColor
                 )

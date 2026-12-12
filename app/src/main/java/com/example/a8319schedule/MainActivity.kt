@@ -111,6 +111,7 @@ import com.example.a8319schedule.viewmodel.ExamViewModel
 import com.example.a8319schedule.viewmodel.TrainingPlanViewModel
 import com.example.a8319schedule.viewmodel.AIChatViewModel
 import com.example.a8319schedule.data.CacheCleaner
+import com.example.a8319schedule.data.UpdateManager
 import com.example.a8319schedule.data.CourseDatabase
 import com.example.a8319schedule.data.Course
 import androidx.lifecycle.lifecycleScope
@@ -162,6 +163,9 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             runCatching {
                 CacheCleaner.runDailyCleanupIfNeeded(this@MainActivity)
+            }
+            runCatching {
+                UpdateManager.autoCheckIfNeeded(this@MainActivity)
             }
         }
     }

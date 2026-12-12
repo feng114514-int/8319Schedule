@@ -57,6 +57,25 @@ private const val DESKTOP_UA =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
         "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
+private val PLAYER_PROBE_JS = """
+(function() {
+  function hasVideo(doc) {
+    try {
+      if (!doc) return false;
+      if (doc.querySelector('video, iframe.ans-insertvideo-online, .ans-insertvideo-online, .videoContainer, .vjs-tech, #video')) return true;
+      var frames = doc.querySelectorAll('iframe');
+      for (var i = 0; i < frames.length; i++) {
+        try {
+          if (hasVideo(frames[i].contentDocument)) return true;
+        } catch (e) {}
+      }
+    } catch (e) {}
+    return false;
+  }
+  return hasVideo(document);
+})()
+""".trimIndent()
+
 /**
  * 学习通网页依赖原生桥 window.CXJSBridge。WebView 里没有这个对象，
  * 页面脚本一调用就抛错，整页变白（作业答题页就是这样）。
@@ -105,6 +124,7 @@ fun ChaoxingWebScreen(
     var fullscreenView by remember { mutableStateOf<View?>(null) }
     var isFullscreen by remember { mutableStateOf(false) }
     var isInPip by remember { mutableStateOf(false) }
+    var isPlayerPage by remember { mutableStateOf(false) }
     var injectedOnce by remember { mutableStateOf(false) }
     // 课程页的移动版本需要 enc2/stuenc 签名，这两个值由页面 JS 现算，
     // 因此先加载 PC 壳、拦截它自己发出的 studentcourse 请求，再把签名 URL 换成移动页。
@@ -164,24 +184,51 @@ fun ChaoxingWebScreen(
         }
     }
 
-    // 注册 autoEnter：Android 12+ 上滑回桌面时自动进入小窗
-    LaunchedEffect(hostActivity) {
+    // 只在播放器页开启自动小窗；离开播放器后立即关闭，避免其他页面按 Home 也进小窗
+    LaunchedEffect(hostActivity, isPlayerPage) {
         val act = hostActivity ?: return@LaunchedEffect
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             runCatching {
                 act.setPictureInPictureParams(
                     PictureInPictureParams.Builder()
                         .setAspectRatio(Rational(16, 9))
-                        .setAutoEnterEnabled(true)
+                        .setAutoEnterEnabled(isPlayerPage)
                         .build()
                 )
             }
         }
     }
 
+    // 页面内的视频可能异步加载，轮询检测播放器元素
+    LaunchedEffect(webView) {
+        val wv = webView ?: return@LaunchedEffect
+        while (true) {
+            runCatching {
+                wv.evaluateJavascript(PLAYER_PROBE_JS) { result ->
+                    isPlayerPage = result?.trim()?.trim('"') == "true"
+                }
+            }
+            delay(1200)
+        }
+    }
+
+    DisposableEffect(hostActivity) {
+        onDispose {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                runCatching {
+                    hostActivity?.setPictureInPictureParams(
+                        PictureInPictureParams.Builder()
+                            .setAutoEnterEnabled(false)
+                            .build()
+                    )
+                }
+            }
+        }
+    }
+
     val enterPip: () -> Unit = {
         val act = hostActivity
-        if (act != null) {
+        if (act != null && isPlayerPage) {
             // 先切成只显示视频的布局，小窗里才不会出现完整顶栏
             isFullscreen = true
             act.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
@@ -233,12 +280,14 @@ fun ChaoxingWebScreen(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
-                    IconButton(onClick = enterPip) {
-                        Icon(
-                            Icons.Default.PictureInPictureAlt,
-                            contentDescription = "悬浮窗播放",
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
+                    if (isPlayerPage) {
+                        IconButton(onClick = enterPip) {
+                            Icon(
+                                Icons.Default.PictureInPictureAlt,
+                                contentDescription = "悬浮窗播放",
+                                tint = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     }
                     IconButton(onClick = { isFullscreen = true }) {
                         Icon(
@@ -375,6 +424,7 @@ fun ChaoxingWebScreen(
                         ) {
                             super.onPageStarted(view, url, favicon)
                             progress = 0.1f
+                            isPlayerPage = false
                             // 学习通页面依赖原生桥 window.CXJSBridge；WebView 里没有这个对象，
                             // JS 一调用就抛错，整页变白。注入空壳让脚本继续跑（原生能力自然无效）。
                             view?.evaluateJavascript(CX_BRIDGE_STUB, null)
