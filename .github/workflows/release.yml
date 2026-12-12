@@ -91,6 +91,91 @@ jobs:
             app/build/outputs/apk/miui/release/*.apk
           generate_release_notes: true
 
+      # 把 tag 和 main 同步到 Gitee，Gitee Release 才能定位到同一份源码
+      - name: Push tag to Gitee
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GITEE_TOKEN:-}" ]; then
+            echo "::error::缺少 GitHub Actions Secret: GITEE_TOKEN"
+            exit 1
+          fi
+          GITEE_URL="https://feng_ganzhou:${GITEE_TOKEN}@gitee.com/feng_ganzhou/8319Schedule.git"
+          git push "$GITEE_URL" "HEAD:refs/heads/main"
+          if git ls-remote --exit-code --tags "$GITEE_URL" "refs/tags/${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            echo "Gitee tag already exists: ${GITHUB_REF_NAME}"
+          else
+            git push "$GITEE_URL" "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+          fi
+
+      - name: Read GitHub release notes
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view "$GITHUB_REF_NAME" --json name,body --jq '.name' > gitee-release-name.txt
+          gh release view "$GITHUB_REF_NAME" --json name,body --jq '.body' > gitee-release-body.md
+          if [ ! -s gitee-release-body.md ]; then
+            printf 'Release %s\n' "$GITHUB_REF_NAME" > gitee-release-body.md
+          fi
+
+      - name: Sync Gitee Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          GITEE_OWNER: feng_ganzhou
+          GITEE_REPO: 8319Schedule
+        run: |
+          set -euo pipefail
+          if [ -z "${GITEE_TOKEN:-}" ]; then
+            echo "::error::缺少 GitHub Actions Secret: GITEE_TOKEN"
+            exit 1
+          fi
+          API="https://gitee.com/api/v5/repos/${GITEE_OWNER}/${GITEE_REPO}"
+          TAG="$GITHUB_REF_NAME"
+          RELEASE_NAME="$(cat gitee-release-name.txt 2>/dev/null || true)"
+          [ -n "$RELEASE_NAME" ] || RELEASE_NAME="$TAG"
+
+          EXISTING="$(curl -fsS -G "$API/releases/tags/$TAG" --data-urlencode "access_token=$GITEE_TOKEN" || true)"
+          RELEASE_ID="$(printf '%s' "$EXISTING" | jq -r '.id // empty' 2>/dev/null || true)"
+          if [ -n "$RELEASE_ID" ]; then
+            echo "Replacing existing Gitee release $RELEASE_ID"
+            curl -fsS -X DELETE "$API/releases/$RELEASE_ID?access_token=$GITEE_TOKEN" >/dev/null
+          fi
+
+          RELEASE="$(curl -fsS -X POST "$API/releases" \
+            --data-urlencode "access_token=$GITEE_TOKEN" \
+            --data-urlencode "tag_name=$TAG" \
+            --data-urlencode "target_commitish=main" \
+            --data-urlencode "name=$RELEASE_NAME" \
+            --data-urlencode "body@gitee-release-body.md" \
+            --data-urlencode "prerelease=false")"
+          RELEASE_ID="$(printf '%s' "$RELEASE" | jq -r '.id // empty')"
+          if [ -z "$RELEASE_ID" ] || [ "$RELEASE_ID" = "null" ]; then
+            printf '%s\n' "$RELEASE"
+            echo "::error::创建 Gitee Release 失败"
+            exit 1
+          fi
+
+          UPLOADED=0
+          for APK in app/build/outputs/apk/standard/release/*.apk app/build/outputs/apk/miui/release/*.apk; do
+            [ -f "$APK" ] || continue
+            echo "Uploading $(basename "$APK")"
+            curl -fsS -X POST "$API/releases/$RELEASE_ID/attach_files" \
+              -F "access_token=$GITEE_TOKEN" \
+              -F "release_id=$RELEASE_ID" \
+              -F "file=@${APK}" >/dev/null
+            UPLOADED=$((UPLOADED + 1))
+          done
+          if [ "$UPLOADED" -eq 0 ]; then
+            echo "::error::没有找到可上传的 release APK"
+            exit 1
+          fi
+          echo "Gitee release synced: https://gitee.com/${GITEE_OWNER}/${GITEE_REPO}/releases/tag/${TAG}"
+
       # 手动触发时：作为 artifact 下载
       - name: Upload APKs as artifact
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
