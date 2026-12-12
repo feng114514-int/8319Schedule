@@ -165,6 +165,23 @@ private val Announcement231 = UpdateAnnouncement(
     group = "1137435565"
 )
 
+private val Announcement232 = UpdateAnnouncement(
+    version = AppVersion.CURRENT,
+    subtitle = "感谢使用江理课程表",
+    sections = listOf(
+        UpdateAnnouncementSection(
+            title = "修复",
+            items = listOf(
+                "自适应文字在中灰背景上发灰、对比度不足"
+            ),
+            tone = UpdateSectionTone.BLUE
+        )
+    ),
+    footer = "",
+    date = "2026/12/13",
+    group = "1137435565"
+)
+
 private val Announcement222 = UpdateAnnouncement(
     version = "2.2.2",
     subtitle = "感谢使用江理课程表",
@@ -190,7 +207,7 @@ private val Announcement222 = UpdateAnnouncement(
     group = "1137435565"
 )
 
-val UpdateAnnouncementHistory = listOf(Announcement231, Announcement230, Announcement222, Announcement221, Announcement220)
+val UpdateAnnouncementHistory = listOf(Announcement232, Announcement231, Announcement230, Announcement222, Announcement221, Announcement220)
 
 val CurrentUpdateAnnouncement = UpdateAnnouncementHistory.first()
 

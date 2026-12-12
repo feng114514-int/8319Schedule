@@ -1,5 +1,6 @@
 package com.example.a8319schedule.ui.components
 
+import android.os.Build
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +19,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
@@ -131,7 +134,13 @@ fun AppText(
         text = text,
         modifier = if (adaptive) modifier.adaptiveTextContrast() else modifier,
         color = if (adaptive) {
-            Color.White.copy(alpha = if (color == Color.Unspecified) 1f else color.alpha)
+            // 阈值源略低于纯白，让 50% 灰落到黑字，而不是白字
+            Color(
+                red = 0.98f,
+                green = 0.98f,
+                blue = 0.98f,
+                alpha = if (color == Color.Unspecified) 1f else color.alpha
+            )
         } else {
             resolveTextColor(color, tone)
         },
@@ -190,11 +199,37 @@ private fun Color.isNeutralInkColor(): Boolean {
 @Composable
 private fun Modifier.adaptiveTextContrast(): Modifier {
     val paint = remember { Paint() }
+    // Difference 反色后，中灰仍是中灰。Overlay 把 >=50% 的部分推到纯白，
+    // 再用 ColorBurn(黑) 二分，确保任何背景上的文字都落到黑或白。
+    val blackFilter = remember {
+        ColorFilter.colorMatrix(
+            ColorMatrix(
+                floatArrayOf(
+                    0f, 0f, 0f, 0f, 0f,
+                    0f, 0f, 0f, 0f, 0f,
+                    0f, 0f, 0f, 0f, 0f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+        )
+    }
     return this.drawWithContent {
         paint.blendMode = BlendMode.Difference
         drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), paint)
         drawContent()
         drawContext.canvas.restore()
+
+        paint.blendMode = BlendMode.Overlay
+        drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), paint)
+        drawContent()
+        drawContext.canvas.restore()
+
+        paint.colorFilter = blackFilter
+        paint.blendMode = BlendMode.ColorBurn
+        drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), paint)
+        drawContent()
+        drawContext.canvas.restore()
+        paint.colorFilter = null
 
         paint.blendMode = BlendMode.Saturation
         drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), paint)
